@@ -1,7 +1,7 @@
 # Boletim CDs
 Editor do **Boletim Informativo – CDs MI** da Controladoria: cola as tabelas do Excel e gera o boletim do mês em HTML ou PDF. Roda no navegador, sem servidor; os dados ficam só no computador de quem usa (nada vai ao GitHub).
 
-**Link:** https://bwernerdev.github.io/boletim-cds/ (só entrega a página). Também abre `index.html` com dois cliques; cada endereço guarda os próprios dados.
+**Link:** https://controladoria-cds.github.io/boletim-cds/ (só entrega a página). Também abre `index.html` com dois cliques; cada endereço guarda os próprios dados.
 
 ## Uso mensal
 1. Confira o **Mês do boletim** (começa no mês anterior e avança sozinho no mês novo, com aviso e data da extração = hoje; mês escolhido à mão vale até o fim dele) e a **Extração Quirius**.

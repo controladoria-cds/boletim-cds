@@ -47,8 +47,10 @@ Editor HTML estático do Boletim Informativo mensal da Controladoria CDs MI. Sub
 
 ## Repositório
 
-PÚBLICO `github.com/bwernerdev/boletim-cds` (tornado público em 13/11/2026, por decisão do usuário, para o Jorge testar pelo link). Site: https://bwernerdev.github.io/boletim-cds/. O GitHub Pages é publicado por `.github/workflows/pages.yml` a cada push em `main`. Tudo o que entra no repositório fica visível na internet: nada de números, planilhas ou boletins exportados (`.gitignore`). As tabelas coladas ficam só no navegador de quem usa. O `gh` não está no PATH. Use o portátil do RPA: `RPA\ferramentas\gh\bin\gh.exe` com `$env:GH_CONFIG_DIR = "<projetos>\RPA\ferramentas\gh-config"`. O `git push` funciona direto, pelo Gerenciador de Credenciais.
+PÚBLICO `github.com/controladoria-cds/boletim-cds` (tornado público em 13/11/2026, por decisão do usuário, para o Jorge testar pelo link). Site: https://controladoria-cds.github.io/boletim-cds/. O GitHub Pages é publicado por `.github/workflows/pages.yml` a cada push em `main`. Tudo o que entra no repositório fica visível na internet: nada de números, planilhas ou boletins exportados (`.gitignore`). As tabelas coladas ficam só no navegador de quem usa. O `gh` não está no PATH. Use o portátil do RPA: `RPA\ferramentas\gh\bin\gh.exe` com `$env:GH_CONFIG_DIR = "<projetos>\RPA\ferramentas\gh-config"`. O `git push` funciona direto, pelo Gerenciador de Credenciais.
 
 ## Origem
 
 Modelo: `Boletim Informativo - CDs MI - 10-2025.docx` (10 páginas, 9 personagens, 20 tabelas). Imagens extraídas do `.docx` e convertidas para `.webp`: personagens recortados e com até 640 px de altura. No Word, Arailton é o de terno (image15) e Ezequias o de barba grisalha (image17). Para ver as páginas do Word como imagem: COM `Word.Application`, `Panes(1).Pages(i).EnhMetaFileBits` em `.emf`, aberto com PIL.
+
+- UI/frontend: sempre usar a skill `impeccable` (ler PRODUCT.md/DESIGN.md do projeto; criar se faltar).
