@@ -385,6 +385,10 @@ button.icone svg { width: 22px; height: 22px; }
   animation: formigas .6s linear infinite;
 }
 @keyframes formigas { to { background-position: 16px 0, -16px 100%, 0 -16px, 100% 16px; } }
+/* Barra do personagem: não alarga o boneco (width 0 + min-width 100%). */
+.boneco-barra { width: 0; min-width: 100%; display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 6px; }
+.boneco-barra select { max-width: 100%; font-size: 12px; }
+.boneco-barra button { padding: 1px 6px; font-size: 12px; }
 .slot-barra {
   display: flex;
   flex-wrap: wrap;

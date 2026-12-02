@@ -39,7 +39,85 @@
     return nomes.filter((n) => tamanhos[n]).map((n) => `.im-${n}{background-image:url("${window.IMAGENS[n]}")}`).join("\n");
   }
 
+  // ---------- Personagens: trocar imagem/nome, novos, quem fala ----------
+
+  // Só o que o usuário mudou fica salvo (IndexedDB): estado.personagens (id ->
+  // { nome?, imagem? }; ids novos levam os dois) e estado.falas (fala -> personagem).
+  // aplicarPersonagens() refaz PERSONAGENS/IMAGENS a partir do padrão do conteudo.js.
+  const PADRAO_PERSONAGENS = JSON.parse(JSON.stringify(window.PERSONAGENS));
+  const PADRAO_IMAGENS = { ...window.IMAGENS };
+  function aplicarPersonagens() {
+    for (const id of Object.keys(PERSONAGENS)) if (!(id in PADRAO_PERSONAGENS)) delete PERSONAGENS[id];
+    for (const id of Object.keys(window.IMAGENS)) if (!(id in PADRAO_IMAGENS)) delete window.IMAGENS[id];
+    Object.assign(PERSONAGENS, JSON.parse(JSON.stringify(PADRAO_PERSONAGENS)));
+    Object.assign(window.IMAGENS, PADRAO_IMAGENS);
+    for (const [id, p] of Object.entries(estado.personagens)) {
+      PERSONAGENS[id] = { nome: p.nome || (PADRAO_PERSONAGENS[id] || {}).nome || id };
+      if (p.imagem) window.IMAGENS[id] = p.imagem;
+    }
+  }
+  const personagemDe = (b) => (estado.falas[b.id] in PERSONAGENS ? estado.falas[b.id] : b.personagem);
+
+  function barraBoneco(b, id) {
+    const opcoes = Object.entries(PERSONAGENS)
+      .map(([k, p]) => `<option value="${k}"${k === id ? " selected" : ""}>${Colar.escapar(p.nome)}</option>`).join("");
+    return `<div class="boneco-barra so-editor" data-fala="${b.id}">
+      <select data-boneco="trocar" title="Quem fala">${opcoes}</select>
+      <button type="button" class="secundario" data-boneco="imagem" title="Trocar a imagem deste personagem">Imagem</button>
+      <button type="button" class="secundario" data-boneco="nome" title="Renomear">Nome</button>
+      <button type="button" class="secundario" data-boneco="novo" title="Adicionar personagem novo nesta fala">Novo</button>
+      <button type="button" class="secundario" data-boneco="restaurar" title="Voltar ao personagem padrão">Padrão</button>
+    </div>`;
+  }
+
+  const campoArquivo = document.createElement("input");
+  campoArquivo.type = "file";
+  campoArquivo.accept = "image/*";
+  const escolherImagem = () => new Promise((ok) => {
+    campoArquivo.onchange = () => { const f = campoArquivo.files[0]; campoArquivo.value = ""; ok(f); };
+    campoArquivo.click();
+  });
+
+  async function acaoBoneco(acao, fala, seletor) {
+    const b = blocoPorId.get(fala);
+    const id = personagemDe(b);
+    if (acao === "trocar") {
+      if (seletor.value === b.personagem) delete estado.falas[fala]; else estado.falas[fala] = seletor.value;
+    } else if (acao === "imagem" || acao === "novo") {
+      const url = await Colar.doBoneco(await escolherImagem());
+      if (!url) { avisar("Escolha um arquivo de imagem.", true); return; }
+      if (acao === "imagem") {
+        (estado.personagens[id] ||= {}).imagem = url;
+      } else {
+        const nome = (prompt("Nome do novo personagem:") || "").trim();
+        if (!nome) return;
+        const novo = "x" + Date.now().toString(36);
+        estado.personagens[novo] = { nome, imagem: url };
+        estado.falas[fala] = novo;
+      }
+    } else if (acao === "nome") {
+      const nome = (prompt("Nome do personagem:", PERSONAGENS[id].nome) || "").trim();
+      if (!nome) return;
+      (estado.personagens[id] ||= {}).nome = nome;
+    } else if (acao === "restaurar") {
+      if (!(id in PADRAO_PERSONAGENS)) {
+        if (!confirm(`Apagar o personagem "${PERSONAGENS[id].nome}"? As falas dele voltam ao padrão.`)) return;
+        for (const [f, p] of Object.entries(estado.falas)) if (p === id) delete estado.falas[f];
+      }
+      delete estado.personagens[id];
+      delete estado.falas[fala];
+    }
+    await Armazenamento.gravar("personagens", estado.personagens);
+    await Armazenamento.gravar("falas", estado.falas);
+    aplicarPersonagens();
+    await medirImagens();
+    $("#imagens-boletim").textContent = cssImagens();
+    montar();
+  }
+
   const estado = {
+    personagens: {},   // id -> { nome?, imagem? } (alterados ou novos)
+    falas: {},         // id da fala -> personagem escolhido
     competencia: "",   // "2026-10"
     extracao: "",      // "2026-11-03"
     textos: {},        // id -> modelo alterado pelo usuário
@@ -192,11 +270,12 @@
 
   function montarBloco(b, atraso, classe = "") {
     if (b.tipo === "fala") {
-      const p = PERSONAGENS[b.personagem];
+      const id = personagemDe(b);
       return `
         <div class="fala ${b.lado === "dir" ? "dir" : "esq"}">
           <div class="personagem">
-            ${img(b.personagem, "", `alt="${Colar.escapar(p.nome)}" style="${atraso()}"`)}
+            ${img(id, "", `alt="${Colar.escapar(PERSONAGENS[id].nome)}" style="${atraso()}"`)}
+            ${barraBoneco(b, id)}
           </div>
           <div class="balao">${editavel(b)}</div>
         </div>`;
@@ -745,7 +824,12 @@
 
     boletim.addEventListener("click", (e) => {
       if (document.body.classList.contains("previa")) return;
-      const restaurar = e.target.closest("[data-restaurar]");
+      const boneco = e.target.closest("[data-boneco]");
+      if (boneco) {
+        if (boneco.tagName === "BUTTON") acaoBoneco(boneco.dataset.boneco, boneco.closest("[data-fala]").dataset.fala);
+        return;
+      }
+      const restaurar =e.target.closest("[data-restaurar]");
       if (restaurar) {
         const id = restaurar.dataset.restaurar;
         delete estado.textos[id];
@@ -766,6 +850,11 @@
       else if (acao === "ajustar" && dado) mudarZoom(fig, zoomQueCabe(fig));
       else if (acao === "remover") removerSlot(fig);
       else fig.focus();
+    });
+
+    boletim.addEventListener("change", (e) => {
+      const s = e.target.closest?.("select[data-boneco]");
+      if (s) acaoBoneco("trocar", s.closest("[data-fala]").dataset.fala, s);
     });
 
     boletim.addEventListener("keydown", (e) => {
@@ -941,6 +1030,9 @@
       }
     }
     estado.cores = (await Armazenamento.ler("cores")) || {};
+    estado.personagens = (await Armazenamento.ler("personagens")) || {};
+    estado.falas = (await Armazenamento.ler("falas")) || {};
+    aplicarPersonagens();
     if (await Armazenamento.ler("ajuda-fechada")) $("#ajuda").hidden = true;
     $("#campo-mes").value = estado.competencia;
     $("#campo-extracao").value = estado.extracao;

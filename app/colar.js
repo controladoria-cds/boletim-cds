@@ -114,7 +114,9 @@ window.Colar = (() => {
   // Prints em PNG pesam muito (20 prints deram 12 MB). Converte para WebP de
   // alta qualidade e limita a largura; fica com o original se não diminuir.
   const LARGURA_MAX = 1800;
-  async function comprimir(url) {
+  // boneco: altura máx. 640 px e fundo transparente preservado (WebP com alfa).
+  const ALTURA_BONECO = 640;
+  async function comprimir(url, boneco = false) {
     try {
       const imagem = await new Promise((resolve, reject) => {
         const el = new Image();
@@ -122,15 +124,20 @@ window.Colar = (() => {
         el.onerror = reject;
         el.src = url;
       });
-      const fator = Math.min(1, LARGURA_MAX / imagem.naturalWidth);
+      const fator = boneco
+        ? Math.min(1, ALTURA_BONECO / imagem.naturalHeight)
+        : Math.min(1, LARGURA_MAX / imagem.naturalWidth);
       const tela = document.createElement("canvas");
       tela.width = Math.round(imagem.naturalWidth * fator);
       tela.height = Math.round(imagem.naturalHeight * fator);
       const ctx = tela.getContext("2d");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, tela.width, tela.height);
+      if (!boneco) {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, tela.width, tela.height);
+      }
       ctx.drawImage(imagem, 0, 0, tela.width, tela.height);
       const webp = tela.toDataURL("image/webp", 0.92);
+      if (boneco) return webp.startsWith("data:image/webp") ? webp : url;
       return webp.startsWith("data:image/webp") && webp.length < url.length ? webp : url;
     } catch {
       return url;
@@ -182,6 +189,11 @@ window.Colar = (() => {
     deArquivo(arquivo) {
       if (!arquivo || !arquivo.type.startsWith("image/")) return Promise.resolve(null);
       return deImagem(arquivo);
+    },
+    // Arquivo de imagem de um personagem: devolve a URL já reduzida (ou null).
+    async doBoneco(arquivo) {
+      if (!arquivo || !arquivo.type.startsWith("image/")) return null;
+      return comprimir(await lerArquivoComoUrl(arquivo), true);
     },
     escapar,
   };
