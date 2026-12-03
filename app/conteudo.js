@@ -41,6 +41,12 @@ window.PERSONAGENS = {
   cleia: { nome: "Cleia" },
   paulo: { nome: "Paulo" },
   valeria: { nome: "Valéria" },
+  adalberto: { nome: "Adalberto" },
+  yuri: { nome: "Yuri" },
+  bruno: { nome: "Bruno" },
+  mariana: { nome: "Mariana" },
+  flavio: { nome: "Flávio" },
+  valter: { nome: "Valter" },
 };
 
 window.SECOES = [

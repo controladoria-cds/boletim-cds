@@ -20,3 +20,4 @@ Depois de incluir ou trocar um arquivo aqui, rode `python ferramentas/gerar_imag
 | `prevencao.webp` | Logo Prevenção de Perdas (cabeçalho das folhas) |
 | `goal.webp`, `escada.webp`, `alerta.webp`, `inventario.webp`, `trofeus.webp` | Ilustrações clarinhas no canto das seções (marca d'água) |
 | `setas.webp` | Ilustração de evolução (reserva, não usada ainda) |
+| `adalberto.webp`, `yuri.webp`, `bruno.webp`, `mariana.webp`, `flavio.webp`, `valter.webp` | Personagens extras da planilha `Avatars.xlsx` (só na lista de escolha de quem fala) |
