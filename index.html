@@ -146,15 +146,13 @@ body {
 .fala.dir .balao::after { right: -19px; border-left-color: #fff; }
 .fala.esq .balao::before { left: -24px; border-right-color: var(--tinta); }
 .fala.esq .balao::after { left: -19px; border-right-color: #fff; }
-/* Rabicho no topo do texto sem boneco, apontando para cima (boneco da fala acima). */
-.seta-cima-dir::before, .seta-cima-dir::after, .seta-cima-esq::before, .seta-cima-esq::after,
-/* Balão com rabicho escolhido: apaga o rabicho padrão (do lado do boneco) antes. */
+/* Rabicho escolhido no editor (balões e textos): cima, baixo ou lado, à direita ou à esquerda. */
+/* Balão com rabicho escolhido: apaga antes o rabicho padrão (do lado do boneco). */
 .fala .balao[class*="seta-"]::before, .fala .balao[class*="seta-"]::after {
   top: auto; right: auto; bottom: auto; left: auto; margin: 0; border-color: transparent;
 }
 .fala .balao.seta-nenhum::before, .fala .balao.seta-nenhum::after { display: none; }
-:is(.texto-livre, .fala .balao).seta-lado-dir::before, :is(.texto-livre, .fala .balao).seta-lado-dir::after, :is(.texto-livre, .fala .balao).seta-lado-esq::before, :is(.texto-livre, .fala .balao).seta-lado-esq::after,
-:is(.texto-livre, .fala .balao).seta-baixo-dir::before, :is(.texto-livre, .fala .balao).seta-baixo-dir::after, :is(.texto-livre, .fala .balao).seta-baixo-esq::before, :is(.texto-livre, .fala .balao).seta-baixo-esq::after {
+:is(.texto-livre, .fala .balao).seta-cima-dir::before, :is(.texto-livre, .fala .balao).seta-cima-dir::after, :is(.texto-livre, .fala .balao).seta-cima-esq::before, :is(.texto-livre, .fala .balao).seta-cima-esq::after, :is(.texto-livre, .fala .balao).seta-baixo-dir::before, :is(.texto-livre, .fala .balao).seta-baixo-dir::after, :is(.texto-livre, .fala .balao).seta-baixo-esq::before, :is(.texto-livre, .fala .balao).seta-baixo-esq::after, :is(.texto-livre, .fala .balao).seta-lado-dir::before, :is(.texto-livre, .fala .balao).seta-lado-dir::after, :is(.texto-livre, .fala .balao).seta-lado-esq::before, :is(.texto-livre, .fala .balao).seta-lado-esq::after {
   content: "";
   position: absolute;
   width: 0;
@@ -172,10 +170,11 @@ body {
 :is(.texto-livre, .fala .balao).seta-lado-dir::after { right: -19px; border-left-color: #fff; }
 :is(.texto-livre, .fala .balao).seta-lado-esq::before { left: -24px; border-right-color: var(--tinta); }
 :is(.texto-livre, .fala .balao).seta-lado-esq::after { left: -19px; border-right-color: #fff; }
-:is(.texto-livre, .fala .balao).seta-cima-dir::before, :is(.texto-livre, .fala .balao).seta-baixo-dir::before { right: 60px; }
-:is(.texto-livre, .fala .balao).seta-cima-dir::after, :is(.texto-livre, .fala .balao).seta-baixo-dir::after { right: 62px; }
-:is(.texto-livre, .fala .balao).seta-cima-esq::before, :is(.texto-livre, .fala .balao).seta-baixo-esq::before { left: 60px; }
-:is(.texto-livre, .fala .balao).seta-cima-esq::after, :is(.texto-livre, .fala .balao).seta-baixo-esq::after { left: 62px; }
+/* Fora dos cantos, onde ficam as alças do editor. */
+:is(.texto-livre, .fala .balao).seta-cima-dir::before, :is(.texto-livre, .fala .balao).seta-baixo-dir::before { right: max(28%, 126px); }
+:is(.texto-livre, .fala .balao).seta-cima-dir::after, :is(.texto-livre, .fala .balao).seta-baixo-dir::after { right: calc(max(28%, 126px) + 2px); }
+:is(.texto-livre, .fala .balao).seta-cima-esq::before, :is(.texto-livre, .fala .balao).seta-baixo-esq::before { left: max(28%, 126px); }
+:is(.texto-livre, .fala .balao).seta-cima-esq::after, :is(.texto-livre, .fala .balao).seta-baixo-esq::after { left: calc(max(28%, 126px) + 2px); }
 .pendente { background: var(--pendente); border-radius: 3px; padding: 0 2px; }
 
 /* ---------- Tabelas coladas ---------- */
@@ -305,7 +304,7 @@ body {
 <!-- Imagens fixas, uma vez cada (preenchido pelo app.js; a exportação leva só as usadas). -->
 <style id="imagens-boletim"></style>
 <!-- Só o editor usa os estilos abaixo; a exportação não os leva. -->
-<link rel="stylesheet" href="app/editor.css?v=29">
+<link rel="stylesheet" href="app/editor.css?v=31">
 </head>
 <body>
 <!-- Barra do topo. No celular, mês, extração e os botões secundários vão para
@@ -394,11 +393,11 @@ body {
 
 <div class="aviso so-editor" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="app/imagens.js?v=29"></script>
-<script src="app/conteudo.js?v=29"></script>
-<script src="app/armazenamento.js?v=29"></script>
-<script src="app/colar.js?v=29"></script>
-<script src="app/app.js?v=29"></script>
+<script src="app/imagens.js?v=31"></script>
+<script src="app/conteudo.js?v=31"></script>
+<script src="app/armazenamento.js?v=31"></script>
+<script src="app/colar.js?v=31"></script>
+<script src="app/app.js?v=31"></script>
 <script src="app/migrar.js?v=1"></script>
 </body>
 </html>

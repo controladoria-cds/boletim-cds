@@ -315,7 +315,7 @@
       <article class="pagina" id="folha-${pg.numero}">
         <span class="pagina-numero so-editor">Folha ${pg.numero} de ${PAGINAS.length}</span>
         <header class="pagina-topo">
-          <div class="titulos">
+          <div class="titulos" style="${estiloPos("h:" + pg.numero)}">
             <h1 data-marcador="${Colar.escapar(BOLETIM.titulo)}"></h1>
             <p>${Colar.escapar(BOLETIM.subtitulo)}</p>
             <p>${Colar.escapar(BOLETIM.area)}</p>
@@ -395,7 +395,7 @@
       return `<div class="texto-livre ${classe}${seta ? " seta-" + seta : ""}" data-bloco="${b.id}" style="${estiloCaixa(b.id)}">${alca()}${ajusteCaixa(b.id)}${botaoSeta(b, seta)}${editavel(b)}</div>`;
     })();
     if (b.tipo === "link") {
-      return `<div class="link-bloco" data-bloco="${b.id}"><a class="link-intranet" href="${Colar.escapar(b.href)}" target="_blank" rel="noopener">${Colar.escapar(b.texto)}</a></div>`;
+      return `<div class="link-bloco" data-bloco="${b.id}" style="${estiloPos(b.id)}"><a class="link-intranet" href="${Colar.escapar(b.href)}" target="_blank" rel="noopener">${Colar.escapar(b.texto)}</a></div>`;
     }
     if (b.tipo === "tabela") {
       return `
@@ -411,7 +411,7 @@
             <button type="button" class="secundario" data-acao="ajustar" title="Caber na largura">Ajustar</button>
             <button type="button" class="secundario" data-acao="remover">Remover</button>
           </div>
-          ${b.legenda ? `<div class="slot-legenda" data-marcador="${Colar.escapar(b.legenda)}"></div>` : ""}
+          ${b.legenda ? `<div class="slot-legenda" style="${estiloPos("l:" + b.id)}" data-marcador="${Colar.escapar(b.legenda)}"></div>` : ""}
           <div class="slot-conteudo"></div>
         </figure>`;
     }
@@ -1271,9 +1271,21 @@
   function ligarMoverLivre() {
     const raiz = $("#boletim");
     let ativo = null;
+    let arrastou = false;
+    // Soltar o botão do link depois de arrastar não deve abrir a página.
+    raiz.addEventListener("click", (e) => {
+      if (arrastou && e.target.closest(".link-bloco")) { e.preventDefault(); e.stopPropagation(); }
+      arrastou = false;
+    }, true);
     const alvoDe = (t) => {
       const al = t.closest(".alca-livre");
       if (al) { const el = al.closest("[data-bloco]"); return { el, chave: el.dataset.bloco }; }
+      const lg = t.closest(".slot-legenda");
+      if (lg) return { el: lg, chave: "l:" + lg.closest(".slot").dataset.slot };
+      const lk = t.closest(".link-bloco");
+      if (lk) return { el: lk, chave: lk.dataset.bloco };
+      const ti = t.closest(".titulos");
+      if (ti) return { el: ti, chave: "h:" + ti.closest(".pagina").id.replace("folha-", "") };
       const ft = t.closest(".faixa-titulo");
       if (ft) return { el: ft, chave: "t:" + ft.closest(".secao").id.replace(/^secao-/, "") };
       const im = t.closest(".personagem img");
@@ -1293,6 +1305,7 @@
       const a = alvoDe(e.target);
       if (!a) return;
       e.preventDefault();
+      arrastou = false;
       const base = estado.posicoes[a.chave] || { x: 0, y: 0 };
       ativo = { ...a, x0: e.clientX, y0: e.clientY, base, un: cqiEmPx(a.el) };
       e.target.setPointerCapture(e.pointerId);
@@ -1303,6 +1316,7 @@
       const x = Math.round((ativo.base.x + (e.clientX - ativo.x0) / ativo.un) * 10) / 10;
       const y = Math.round((ativo.base.y + (e.clientY - ativo.y0) / ativo.un) * 10) / 10;
       ativo.novo = { x, y };
+      if (Math.abs(e.clientX - ativo.x0) + Math.abs(e.clientY - ativo.y0) > 4) arrastou = true;
       ativo.el.style.translate = `${x}cqi ${y}cqi`;
     });
     const soltar = async () => {

@@ -613,3 +613,5 @@ body.imprimindo .pagina { width: 900px; padding: 0; }
 
 .faixa-titulo { cursor: grab; touch-action: none; user-select: none; }
 body.previa .faixa-titulo { cursor: default; }
+.slot-legenda, .link-bloco, .pagina-topo .titulos { cursor: grab; touch-action: none; }
+body.previa .slot-legenda, body.previa .link-bloco, body.previa .pagina-topo .titulos { cursor: default; }
