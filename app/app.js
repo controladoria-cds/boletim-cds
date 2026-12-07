@@ -286,7 +286,7 @@
     }
     if (b.tipo === "tabela") {
       return `
-        <figure class="slot ${classe}" data-slot="${b.id}" tabindex="0"
+        <figure class="slot ${classe}${b.limpar ? " limpar" : ""}" data-slot="${b.id}" tabindex="0"
                 aria-label="Quadro para colar: ${Colar.escapar(b.rotulo)}">
           <div class="slot-barra so-editor">
             <span class="slot-rotulo" data-marcador="${Colar.escapar(b.rotulo)}"></span>

@@ -18,7 +18,8 @@
 //   fala    personagem grande + balão. lado "dir" põe o boneco à direita.
 //           Os blocos seguintes ficam ao lado do boneco enquanto houver altura.
 //   texto   caixa de texto sem boneco (seta: true = rabicho na borda de cima, apontando para o boneco acima)
-//   tabela  lugar para colar a tabela do Excel ou um print
+//   tabela  (limpar: true = desce abaixo dos bonecos e usa a largura toda)
+//           lugar para colar a tabela do Excel ou um print
 //           (largura "meia" coloca duas lado a lado; "legenda" sai no boletim)
 //   link    endereço clicável
 // IMPORTANTE: o id de cada bloco é a chave do que fica salvo (colagem ou texto
@@ -109,9 +110,9 @@ window.SECOES = [
       },
       {
         tipo: "fala", id: "hub-lechinski", personagem: "lechinski",
-        texto: "**Positivo!** Vamos acompanhar... Vejam as **tabelas ao meu lado**!",
+        texto: "**Positivo!** Vamos acompanhar... Vejam as **tabelas abaixo**!",
       },
-      { tipo: "tabela", id: "hub-congelamento", rotulo: "HUB – % de congelamento mês a mês" },
+      { tipo: "tabela", id: "hub-congelamento", limpar: true, rotulo: "HUB – % de congelamento mês a mês" },
       {
         tipo: "texto", id: "hub-texto-1",
         texto: "Nesta primeira tabela temos nosso **% de congelamento de estoques contábil e físico mês a mês** e já com o **acumulado de {ano}**. Sempre comparando com os números do ano anterior.",
