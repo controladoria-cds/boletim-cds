@@ -566,7 +566,7 @@ body.imprimindo .pagina { width: 900px; padding: 0; }
 }
 
 /* ---------- Arrastar balões ---------- */
-.alca {
+.alca, .alca-livre {
   position: absolute; top: -10px; left: -10px; z-index: 3;
   width: 26px; height: 26px; line-height: 24px; text-align: center;
   font-size: 16px; color: var(--texto-suave);
@@ -574,9 +574,12 @@ body.imprimindo .pagina { width: 900px; padding: 0; }
   cursor: grab; opacity: 0; transition: opacity .15s;
   user-select: none;
 }
-.balao:hover > .alca, .texto-livre:hover > .alca, .alca:focus-visible { opacity: 1; }
-.alca:active { cursor: grabbing; }
-@media (hover: none) { .alca { opacity: .85; } }
+.alca { left: 22px; }
+.alca-livre { touch-action: none; }
+.balao:hover > .alca, .texto-livre:hover > .alca, .balao:hover > .alca-livre, .texto-livre:hover > .alca-livre,
+.alca:focus-visible, .alca-livre:focus-visible { opacity: 1; }
+.alca:active, .alca-livre:active { cursor: grabbing; }
+@media (hover: none) { .alca, .alca-livre { opacity: .85; } }
 .arrastado { opacity: .45; }
 .alvo-antes { box-shadow: 0 -4px 0 0 var(--azul, #2a5db0); }
 .alvo-depois { box-shadow: 0 4px 0 0 var(--azul, #2a5db0); }
@@ -590,3 +593,17 @@ body.imprimindo .pagina { width: 900px; padding: 0; }
 }
 .texto-livre:hover > .rabicho-btn, .rabicho-btn:focus-visible { opacity: 1; }
 @media (hover: none) { .rabicho-btn { opacity: .85; } }
+
+.personagem img { cursor: grab; }
+
+.caixa-ajuste {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%); z-index: 3;
+  display: flex; gap: 3px; padding: 2px 4px; background: #fff;
+  border: 1px solid var(--borda); border-radius: 999px;
+  opacity: 0; transition: opacity .15s;
+}
+.caixa-ajuste button { padding: 0 6px; font-size: 12px; }
+.balao:hover > .caixa-ajuste, .texto-livre:hover > .caixa-ajuste, .caixa-ajuste:focus-within { opacity: 1; }
+@media (hover: none) { .caixa-ajuste { opacity: .85; } }
+
+.personagem img { touch-action: none; user-select: none; }

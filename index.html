@@ -116,8 +116,10 @@ body {
   color: var(--ouro-texto);
   text-align: center;
   font-size: 17px;
-  font-size: clamp(15px, 1.76cqi, 17px);
+  font-size: calc(clamp(15px, 1.76cqi, 17px) * var(--fonte, 1));
+  width: var(--larg, auto); /* Ajuste de largura da caixa feito no editor */
 }
+.texto-livre { margin-inline: auto; }
 .balao { min-height: 64px; }
 .texto-livre { border-radius: 18px; border-width: 1.5px; }
 .balao b, .texto-livre b { color: var(--ouro-forte); }
@@ -141,6 +143,7 @@ body {
 .fala.esq .balao::after { left: -19px; border-right-color: #fff; }
 /* Rabicho no topo do texto sem boneco, apontando para cima (boneco da fala acima). */
 .seta-cima-dir::before, .seta-cima-dir::after, .seta-cima-esq::before, .seta-cima-esq::after,
+.seta-lado-dir::before, .seta-lado-dir::after, .seta-lado-esq::before, .seta-lado-esq::after,
 .seta-baixo-dir::before, .seta-baixo-dir::after, .seta-baixo-esq::before, .seta-baixo-esq::after {
   content: "";
   position: absolute;
@@ -153,6 +156,12 @@ body {
 .seta-cima-dir::after, .seta-cima-esq::after { top: -19px; border-width: 10px; border-bottom-color: #fff; }
 .seta-baixo-dir::before, .seta-baixo-esq::before { bottom: -24px; border-width: 12px; border-top-color: var(--tinta); }
 .seta-baixo-dir::after, .seta-baixo-esq::after { bottom: -19px; border-width: 10px; border-top-color: #fff; }
+.seta-lado-dir::before, .seta-lado-esq::before { top: 50%; margin-top: -12px; border-width: 12px; }
+.seta-lado-dir::after, .seta-lado-esq::after { top: 50%; margin-top: -10px; border-width: 10px; }
+.seta-lado-dir::before { right: -24px; border-left-color: var(--tinta); }
+.seta-lado-dir::after { right: -19px; border-left-color: #fff; }
+.seta-lado-esq::before { left: -24px; border-right-color: var(--tinta); }
+.seta-lado-esq::after { left: -19px; border-right-color: #fff; }
 .seta-cima-dir::before, .seta-baixo-dir::before { right: 60px; }
 .seta-cima-dir::after, .seta-baixo-dir::after { right: 62px; }
 .seta-cima-esq::before, .seta-baixo-esq::before { left: 60px; }
@@ -286,7 +295,7 @@ body {
 <!-- Imagens fixas, uma vez cada (preenchido pelo app.js; a exportação leva só as usadas). -->
 <style id="imagens-boletim"></style>
 <!-- Só o editor usa os estilos abaixo; a exportação não os leva. -->
-<link rel="stylesheet" href="app/editor.css?v=20">
+<link rel="stylesheet" href="app/editor.css?v=24">
 </head>
 <body>
 <!-- Barra do topo. No celular, mês, extração e os botões secundários vão para
@@ -324,9 +333,9 @@ body {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
         <span class="rotulo">Imprimir / PDF</span>
       </button>
-      <button type="button" id="botao-ordem" class="secundario" title="Desfazer o arrastar dos balões">
+      <button type="button" id="botao-ordem" class="secundario" title="Voltar balões, textos e bonecos ao lugar original">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>
-        <span class="rotulo">Ordem original</span>
+        <span class="rotulo">Lugar original</span>
       </button>
       <button type="button" id="botao-limpar" class="secundario">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
@@ -375,11 +384,11 @@ body {
 
 <div class="aviso so-editor" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="app/imagens.js?v=20"></script>
-<script src="app/conteudo.js?v=20"></script>
-<script src="app/armazenamento.js?v=20"></script>
-<script src="app/colar.js?v=20"></script>
-<script src="app/app.js?v=20"></script>
+<script src="app/imagens.js?v=24"></script>
+<script src="app/conteudo.js?v=24"></script>
+<script src="app/armazenamento.js?v=24"></script>
+<script src="app/colar.js?v=24"></script>
+<script src="app/app.js?v=24"></script>
 <script src="app/migrar.js?v=1"></script>
 </body>
 </html>

@@ -72,6 +72,7 @@
         <button type="button" class="secundario" data-boneco="mais" title="Aumentar o boneco">A+</button>
         <button type="button" class="secundario" data-boneco="giro-esq" title="Girar para a esquerda">⟲</button>
         <button type="button" class="secundario" data-boneco="giro-dir" title="Girar para a direita">⟳</button>
+        <button type="button" class="secundario" data-boneco="lado" title="Passar o boneco para o outro lado">⇄</button>
         <button type="button" class="secundario" data-boneco="forma-zero" title="Tamanho e giro originais">1:1</button>
       </span>
     </div>`;
@@ -84,6 +85,40 @@
     campoArquivo.onchange = () => { const f = campoArquivo.files[0]; campoArquivo.value = ""; ok(f); };
     campoArquivo.click();
   });
+
+  const estiloPos = (chave) => {
+    const p = estado.posicoes[chave];
+    return p ? `translate:${p.x}cqi ${p.y}cqi;` : "";
+  };
+  const estiloCaixa = (id) => {
+    const d = estado.caixas[id];
+    return estiloPos(id) + (d ? `${d.l < 100 ? `--larg:${d.l}%;` : ""}${d.f !== 1 ? `--fonte:${d.f};` : ""}` : "");
+  };
+  const ajusteCaixa = (id) => `<span class="caixa-ajuste so-editor">
+      <button type="button" class="secundario" data-caixa="larg-menos" data-caixa-id="${id}" title="Caixa mais estreita">↔−</button>
+      <button type="button" class="secundario" data-caixa="larg-mais" data-caixa-id="${id}" title="Caixa mais larga">↔+</button>
+      <button type="button" class="secundario" data-caixa="letra-menos" data-caixa-id="${id}" title="Letra menor">A−</button>
+      <button type="button" class="secundario" data-caixa="letra-mais" data-caixa-id="${id}" title="Letra maior">A+</button>
+      <button type="button" class="secundario" data-caixa="zero" data-caixa-id="${id}" title="Tamanho original">1:1</button>
+    </span>`;
+
+  async function ajustarCaixa(acao, id) {
+    const d = estado.caixas[id] || { l: 100, f: 1 };
+    if (acao === "larg-menos") d.l = Math.max(30, d.l - 10);
+    else if (acao === "larg-mais") d.l = Math.min(100, d.l + 10);
+    else if (acao === "letra-menos") d.f = Math.max(0.6, Math.round((d.f - 0.05) * 100) / 100);
+    else if (acao === "letra-mais") d.f = Math.min(1.8, Math.round((d.f + 0.05) * 100) / 100);
+    else { d.l = 100; d.f = 1; }
+    if (d.l === 100 && d.f === 1) delete estado.caixas[id]; else estado.caixas[id] = d;
+    const el = document.querySelector(`[data-bloco="${id}"]`);
+    el.style.removeProperty("--larg");
+    el.style.removeProperty("--fonte");
+    if (d.l < 100) el.style.setProperty("--larg", d.l + "%");
+    if (d.f !== 1) el.style.setProperty("--fonte", d.f);
+    await Armazenamento.gravar("caixas", estado.caixas);
+  }
+
+  const ladoDe = (b) => estado.lados[b.id] || (b.lado === "dir" ? "dir" : "esq");
 
   const estiloBoneco = (fala) => {
     const d = estado.bonecos[fala];
@@ -105,7 +140,7 @@
   }
 
   // Rabicho dos textos sem boneco: sem, cima/baixo e direita/esquerda.
-  const SETAS = ["", "cima-dir", "cima-esq", "baixo-dir", "baixo-esq"];
+  const SETAS = ["", "cima-dir", "cima-esq", "baixo-dir", "baixo-esq", "lado-dir", "lado-esq"];
   const setaDe = (b) => (b.id in estado.setas ? estado.setas[b.id] : b.seta ? "cima-dir" : "");
 
   async function girarSeta(id) {
@@ -121,6 +156,13 @@
 
   async function acaoBoneco(acao, fala, seletor) {
     if (["mais", "menos", "giro-esq", "giro-dir", "forma-zero"].includes(acao)) return formaBoneco(acao, fala);
+    if (acao === "lado") {
+      const b = blocoPorId.get(fala);
+      estado.lados[fala] = ladoDe(b) === "dir" ? "esq" : "dir";
+      await Armazenamento.gravar("lados", estado.lados);
+      montar();
+      return;
+    }
     const b = blocoPorId.get(fala);
     const id = personagemDe(b);
     if (acao === "trocar") {
@@ -160,6 +202,9 @@
   const estado = {
     personagens: {},   // id -> { nome?, imagem? } (alterados ou novos)
     falas: {},         // id da fala -> personagem escolhido
+    posicoes: {},      // id do balão/texto (ou "p:"+fala, o boneco) -> { x, y } em cqi
+    caixas: {},        // id do balão/texto -> { l: largura em %, f: escala da letra }
+    lados: {},         // id da fala -> "dir" ou "esq" escolhido
     bonecos: {},       // id da fala -> { e: escala, g: giro em graus }
     setas: {},         // id do texto -> rabicho escolhido ("" = sem)
     ordem: {},         // id da seção -> ids dos blocos na ordem escolhida (só as seções mexidas)
@@ -311,7 +356,7 @@
       const prox = blocos[i + 1];
       const depois = ladoFala ? `depois-${ladoFala}` : "";
       if (b.tipo === "fala") {
-        ladoFala = b.lado === "dir" ? "dir" : "esq";
+        ladoFala = ladoDe(b);
         html += montarBloco(b, atraso);
       } else if (b.largura === "meia" && prox && prox.largura === "meia") {
         html += `<div class="par ${depois}">${montarBloco(b, atraso)}${montarBloco(prox, atraso)}</div>`;
@@ -323,23 +368,24 @@
     return html;
   }
 
-  const alca = () => '<span class="alca so-editor" draggable="true" title="Arrastar para outro lugar" aria-label="Arrastar">⠿</span>';
+  const alca = () => '<span class="alca-livre so-editor" title="Arraste para onde quiser (duplo clique volta ao lugar)" aria-label="Mover livremente">✥</span>'
+    + '<span class="alca so-editor" draggable="true" title="Arrastar para mudar a ordem na folha" aria-label="Mudar a ordem">⇅</span>';
 
   function montarBloco(b, atraso, classe = "") {
     if (b.tipo === "fala") {
       const id = personagemDe(b);
       return `
-        <div class="fala ${b.lado === "dir" ? "dir" : "esq"}">
-          <div class="personagem">
-            ${img(id, "", `alt="${Colar.escapar(PERSONAGENS[id].nome)}" style="${atraso()}${estiloBoneco(b.id)}"`)}
+        <div class="fala ${ladoDe(b)}">
+          <div class="personagem" style="${estiloPos("p:" + b.id)}">
+            ${img(id, "", `alt="${Colar.escapar(PERSONAGENS[id].nome)}" style="${atraso()}${estiloBoneco(b.id)}" draggable="false"`)}
             ${barraBoneco(b, id)}
           </div>
-          <div class="balao" data-bloco="${b.id}">${alca()}${editavel(b)}</div>
+          <div class="balao" data-bloco="${b.id}" style="${estiloCaixa(b.id)}">${alca()}${ajusteCaixa(b.id)}${editavel(b)}</div>
         </div>`;
     }
     if (b.tipo === "texto") return (() => {
       const seta = setaDe(b);
-      return `<div class="texto-livre ${classe}${seta ? " seta-" + seta : ""}" data-bloco="${b.id}">${alca()}<button type="button" class="rabicho-btn so-editor" data-rabicho="${b.id}" title="Trocar o rabicho (ponta do balão)">${seta ? "Rabicho: " + seta.replace("-", " ") : "Rabicho: não"}</button>${editavel(b)}</div>`;
+      return `<div class="texto-livre ${classe}${seta ? " seta-" + seta : ""}" data-bloco="${b.id}" style="${estiloCaixa(b.id)}">${alca()}${ajusteCaixa(b.id)}<button type="button" class="rabicho-btn so-editor" data-rabicho="${b.id}" title="Trocar o rabicho (ponta do balão)">${seta ? "Rabicho: " + seta.replace("-", " ") : "Rabicho: não"}</button>${editavel(b)}</div>`;
     })();
     if (b.tipo === "link") {
       return `<div class="link-bloco" data-bloco="${b.id}"><a class="link-intranet" href="${Colar.escapar(b.href)}" target="_blank" rel="noopener">${Colar.escapar(b.texto)}</a></div>`;
@@ -782,7 +828,7 @@
       if (!d || d.competencia !== estado.competencia) fig.remove();
     });
     copia.querySelectorAll(".pendente").forEach((el) => el.replaceWith(...el.childNodes));
-    const atributosDoEditor = ["tabindex", "title", "contenteditable", "data-texto", "data-slot", "data-bloco", "data-marcador", "data-versao", "aria-label"];
+    const atributosDoEditor = ["tabindex", "title", "contenteditable", "data-texto", "data-slot", "data-bloco", "draggable", "data-marcador", "data-versao", "aria-label"];
     copia.querySelectorAll(atributosDoEditor.map((a) => `[${a}]`).join())
       .forEach((el) => atributosDoEditor.forEach((a) => el.removeAttribute(a)));
     copia.querySelectorAll(".editavel").forEach((el) => el.classList.remove("editavel"));
@@ -884,6 +930,8 @@
 
     boletim.addEventListener("click", (e) => {
       if (document.body.classList.contains("previa")) return;
+      const cx = e.target.closest("[data-caixa]");
+      if (cx) { ajustarCaixa(cx.dataset.caixa, cx.dataset.caixaId); return; }
       const rab = e.target.closest("[data-rabicho]");
       if (rab) { girarSeta(rab.dataset.rabicho); return; }
       const boneco = e.target.closest("[data-boneco]");
@@ -995,11 +1043,14 @@
       atualizarProgresso();
     });
     ligarArrastar();
+    ligarMoverLivre();
     $("#botao-ordem").addEventListener("click", async () => {
-      if (!Object.keys(estado.ordem).length) { avisar("A ordem já é a padrão."); return; }
-      if (!confirm("Voltar balões e quadros para a ordem original?")) return;
+      if (!Object.keys(estado.ordem).length && !Object.keys(estado.posicoes).length) { avisar("Tudo já está no lugar original."); return; }
+      if (!confirm("Voltar balões, textos e bonecos ao lugar original?")) return;
       estado.ordem = {};
+      estado.posicoes = {};
       await Armazenamento.apagar("ordem");
+      await Armazenamento.apagar("posicoes");
       montar();
     });
     montarPainelCores();
@@ -1107,15 +1158,28 @@
     });
     raiz.addEventListener("dragover", (e) => {
       if (!arrastando) return;
-      const el = e.target.closest && e.target.closest("[data-bloco]");
+      let el = e.target.closest && e.target.closest("[data-bloco]");
       limpar();
-      if (!el || el.dataset.bloco === arrastando) { alvo = null; return; }
+      if (el && el.dataset.bloco === arrastando) { alvo = null; return; }
+      // Fora de qualquer bloco (vão, boneco, fim da folha): usa o mais próximo na vertical.
+      if (!el) el = maisProximo(e.clientY, e.target.closest(".pagina"));
+      if (!el) { alvo = null; return; }
       e.preventDefault();
       const r = el.getBoundingClientRect();
       const depois = e.clientY > r.top + r.height / 2;
       el.classList.add(depois ? "alvo-depois" : "alvo-antes");
       alvo = { id: el.dataset.bloco, depois };
     });
+    const maisProximo = (y, pagina) => {
+      let melhor = null, dist = Infinity;
+      $$("[data-bloco]", pagina || raiz).forEach((el) => {
+        if (el.dataset.bloco === arrastando) return;
+        const r = el.getBoundingClientRect();
+        const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+        if (d < dist) { dist = d; melhor = el; }
+      });
+      return melhor;
+    };
     const fim = () => {
       arrastando = null; alvo = null; limpar();
       $$(".arrastado").forEach((e) => e.classList.remove("arrastado"));
@@ -1127,6 +1191,63 @@
       const mover = arrastando, ref = alvo;
       fim();
       await moverBloco(mover, ref.id, ref.depois);
+    });
+  }
+
+  // Mover livre: arrasta o balão/texto (pela alça ✥) ou o boneco (pela imagem)
+  // para qualquer ponto. Guarda o deslocamento em cqi (largura da folha), então
+  // vale na tela, na impressão e no HTML exportado.
+  function ligarMoverLivre() {
+    const raiz = $("#boletim");
+    let ativo = null;
+    const alvoDe = (t) => {
+      const al = t.closest(".alca-livre");
+      if (al) { const el = al.closest("[data-bloco]"); return { el, chave: el.dataset.bloco }; }
+      const im = t.closest(".personagem img");
+      if (im) { const el = im.closest(".personagem"); return { el, chave: "p:" + el.querySelector("[data-fala]").dataset.fala }; }
+      return null;
+    };
+    const cqiEmPx = (el) => {
+      const sonda = document.createElement("div");
+      sonda.style.cssText = "position:absolute;visibility:hidden;width:100cqi;height:0";
+      el.closest(".pagina").appendChild(sonda);
+      const px = sonda.getBoundingClientRect().width / 100;
+      sonda.remove();
+      return px || 7;
+    };
+    raiz.addEventListener("pointerdown", (e) => {
+      if (document.body.classList.contains("previa") || e.button > 0) return;
+      const a = alvoDe(e.target);
+      if (!a) return;
+      e.preventDefault();
+      const base = estado.posicoes[a.chave] || { x: 0, y: 0 };
+      ativo = { ...a, x0: e.clientX, y0: e.clientY, base, un: cqiEmPx(a.el) };
+      e.target.setPointerCapture(e.pointerId);
+      a.el.classList.add("arrastado");
+    });
+    raiz.addEventListener("pointermove", (e) => {
+      if (!ativo) return;
+      const x = Math.round((ativo.base.x + (e.clientX - ativo.x0) / ativo.un) * 10) / 10;
+      const y = Math.round((ativo.base.y + (e.clientY - ativo.y0) / ativo.un) * 10) / 10;
+      ativo.novo = { x, y };
+      ativo.el.style.translate = `${x}cqi ${y}cqi`;
+    });
+    const soltar = async () => {
+      if (!ativo) return;
+      const a = ativo; ativo = null;
+      a.el.classList.remove("arrastado");
+      if (!a.novo) return;
+      if (a.novo.x === 0 && a.novo.y === 0) delete estado.posicoes[a.chave]; else estado.posicoes[a.chave] = a.novo;
+      await Armazenamento.gravar("posicoes", estado.posicoes);
+    };
+    raiz.addEventListener("pointerup", soltar);
+    raiz.addEventListener("pointercancel", soltar);
+    raiz.addEventListener("dblclick", async (e) => {
+      const a = alvoDe(e.target);
+      if (!a || !(a.chave in estado.posicoes)) return;
+      delete estado.posicoes[a.chave];
+      a.el.style.translate = "";
+      await Armazenamento.gravar("posicoes", estado.posicoes);
     });
   }
 
@@ -1160,6 +1281,9 @@
     estado.personagens = (await Armazenamento.ler("personagens")) || {};
     estado.falas = (await Armazenamento.ler("falas")) || {};
     estado.ordem = (await Armazenamento.ler("ordem")) || {};
+    estado.posicoes = (await Armazenamento.ler("posicoes")) || {};
+    estado.caixas = (await Armazenamento.ler("caixas")) || {};
+    estado.lados = (await Armazenamento.ler("lados")) || {};
     estado.bonecos = (await Armazenamento.ler("bonecos")) || {};
     estado.setas = (await Armazenamento.ler("setas")) || {};
     aplicarPersonagens();
