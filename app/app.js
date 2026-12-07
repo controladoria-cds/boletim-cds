@@ -90,6 +90,41 @@
     const p = estado.posicoes[chave];
     return p ? `translate:${p.x}cqi ${p.y}cqi;` : "";
   };
+  const estiloDeco = (id) => {
+    const d = estado.decos[id];
+    return d ? `--esc:${d.e};--giro:${d.g}deg;--vis:${d.v};` : "";
+  };
+  // Ilustração de fundo (marca d'água): fica atrás do conteúdo, então os botões
+  // dela ficam numa barrinha própria por cima, que acompanha a posição.
+  const barraDeco = (id) => `<div class="deco-ajuste so-editor" data-deco-id="${id}" style="${estiloPos("d:" + id)}">
+      <span class="deco-mover" title="Arraste para mover a ilustração de fundo (duplo clique volta ao lugar)">✥ fundo</span>
+      <span class="deco-botoes">
+        <button type="button" class="secundario" data-deco="menos" title="Diminuir">A−</button>
+        <button type="button" class="secundario" data-deco="mais" title="Aumentar">A+</button>
+        <button type="button" class="secundario" data-deco="giro-esq" title="Girar para a esquerda">⟲</button>
+        <button type="button" class="secundario" data-deco="giro-dir" title="Girar para a direita">⟳</button>
+        <button type="button" class="secundario" data-deco="olho" title="Mostrar ou esconder a ilustração">👁</button>
+        <button type="button" class="secundario" data-deco="zero" title="Voltar ao original">1:1</button>
+      </span>
+    </div>`;
+
+  async function ajustarDeco(acao, id) {
+    const img = document.querySelector(`#secao-${id} .secao-deco`);
+    const bar = document.querySelector(`#secao-${id} .deco-ajuste`);
+    const d = estado.decos[id] || { e: 1, g: 0, v: 1 };
+    if (acao === "mais") d.e = Math.min(4, Math.round((d.e + 0.15) * 100) / 100);
+    else if (acao === "menos") d.e = Math.max(0.3, Math.round((d.e - 0.15) * 100) / 100);
+    else if (acao === "giro-esq") d.g = Math.max(-180, d.g - 10);
+    else if (acao === "giro-dir") d.g = Math.min(180, d.g + 10);
+    else if (acao === "olho") d.v = d.v ? 0 : 1;
+    else { d.e = 1; d.g = 0; d.v = 1; delete estado.posicoes["d:" + id]; img.style.translate = ""; bar.style.translate = ""; await Armazenamento.gravar("posicoes", estado.posicoes); }
+    if (d.e === 1 && d.g === 0 && d.v === 1) delete estado.decos[id]; else estado.decos[id] = d;
+    img.style.setProperty("--esc", d.e);
+    img.style.setProperty("--giro", d.g + "deg");
+    img.style.setProperty("--vis", d.v);
+    await Armazenamento.gravar("decos", estado.decos);
+  }
+
   const estiloCaixa = (id) => {
     const d = estado.caixas[id];
     return estiloPos(id) + (d ? `${d.l < 100 ? `--larg:${d.l}%;` : ""}${d.f !== 1 ? `--fonte:${d.f};` : ""}${d.a ? `--alt:${d.a};` : ""}` : "");
@@ -208,6 +243,7 @@
   const estado = {
     personagens: {},   // id -> { nome?, imagem? } (alterados ou novos)
     falas: {},         // id da fala -> personagem escolhido
+    decos: {},         // id da seção -> { e: escala, g: giro, v: 1 visível / 0 oculto } da ilustração de fundo
     posicoes: {},      // id do balão/texto (ou "p:"+fala, o boneco) -> { x, y } em cqi
     caixas: {},        // id do balão/texto -> { l: largura em %, f: escala da letra, a: altura mínima em cqi }
     lados: {},         // id da fala -> "dir" ou "esq" escolhido
@@ -346,7 +382,7 @@
   function montarSecao(secao, atraso) {
     return `
       <section class="secao" id="secao-${secao.id}">
-        ${secao.deco ? img(secao.deco, "secao-deco", 'alt=""') : ""}
+        ${secao.deco ? img(secao.deco, "secao-deco", `alt="" style="${estiloPos("d:" + secao.id)}${estiloDeco(secao.id)}"`) + barraDeco(secao.id) : ""}
         ${secao.titulo ? `<h2 class="faixa-titulo" style="${estiloPos("t:" + secao.id)}" title="Arraste para mover (duplo clique volta ao lugar)" data-marcador="${Colar.escapar(secao.titulo)}"></h2>` : ""}
         ${montarBlocos(blocosDe(secao), atraso)}
       </section>`;
@@ -940,6 +976,8 @@
 
     boletim.addEventListener("click", (e) => {
       if (document.body.classList.contains("previa")) return;
+      const dc = e.target.closest("[data-deco]");
+      if (dc) { ajustarDeco(dc.dataset.deco, dc.closest("[data-deco-id]").dataset.decoId); return; }
       const cx = e.target.closest("[data-caixa]");
       if (cx) { ajustarCaixa(cx.dataset.caixa, cx.dataset.caixaId); return; }
       const rab = e.target.closest("[data-rabicho]");
@@ -1060,6 +1098,8 @@
       if (!confirm("Voltar balões, textos e bonecos ao lugar original?")) return;
       estado.ordem = {};
       estado.posicoes = {};
+      estado.decos = {};
+      await Armazenamento.apagar("decos");
       await Armazenamento.apagar("ordem");
       await Armazenamento.apagar("posicoes");
       montar();
@@ -1280,6 +1320,12 @@
     const alvoDe = (t) => {
       const al = t.closest(".alca-livre");
       if (al) { const el = al.closest("[data-bloco]"); return { el, chave: el.dataset.bloco }; }
+      const dm = t.closest(".deco-mover");
+      if (dm) {
+        const el = dm.closest(".deco-ajuste");
+        const id = el.dataset.decoId;
+        return { el, chave: "d:" + id, par: document.querySelector(`#secao-${id} .secao-deco`) };
+      }
       const lg = t.closest(".slot-legenda");
       if (lg) return { el: lg, chave: "l:" + lg.closest(".slot").dataset.slot };
       const lk = t.closest(".link-bloco");
@@ -1318,6 +1364,7 @@
       ativo.novo = { x, y };
       if (Math.abs(e.clientX - ativo.x0) + Math.abs(e.clientY - ativo.y0) > 4) arrastou = true;
       ativo.el.style.translate = `${x}cqi ${y}cqi`;
+      if (ativo.par) ativo.par.style.translate = `${x}cqi ${y}cqi`;
     });
     const soltar = async () => {
       if (!ativo) return;
@@ -1334,6 +1381,7 @@
       if (!a || !(a.chave in estado.posicoes)) return;
       delete estado.posicoes[a.chave];
       a.el.style.translate = "";
+      if (a.par) a.par.style.translate = "";
       await Armazenamento.gravar("posicoes", estado.posicoes);
     });
   }
@@ -1368,6 +1416,7 @@
     estado.personagens = (await Armazenamento.ler("personagens")) || {};
     estado.falas = (await Armazenamento.ler("falas")) || {};
     estado.ordem = (await Armazenamento.ler("ordem")) || {};
+    estado.decos = (await Armazenamento.ler("decos")) || {};
     estado.posicoes = (await Armazenamento.ler("posicoes")) || {};
     estado.caixas = (await Armazenamento.ler("caixas")) || {};
     estado.lados = (await Armazenamento.ler("lados")) || {};

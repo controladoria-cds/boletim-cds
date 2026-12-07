@@ -80,7 +80,7 @@ body {
   print-color-adjust: exact;
   forced-color-adjust: none;
 }
-.secao-deco { position: absolute; top: 46px; left: -8px; width: 150px; height: auto; opacity: .22; z-index: -1; pointer-events: none; }
+.secao-deco { position: absolute; top: 46px; left: -8px; width: calc(150px * var(--esc, 1)); height: auto; opacity: calc(.22 * var(--vis, 1)); rotate: var(--giro, 0deg); z-index: -1; pointer-events: none; }
 
 /* ---------- Falas ---------- */
 /* O boneco flutua para o lado; balões, textos e tabelas seguintes
@@ -268,7 +268,7 @@ body {
   :where(body:not(.imprimindo)) .pagina-topo .titulos { flex-basis: 100%; text-align: center; }
   :where(body:not(.imprimindo)) .moldura { padding: 14px 10px 4px; }
   :where(body:not(.imprimindo)) .faixa-titulo { display: block; text-align: center; padding: 6px 14px; }
-  :where(body:not(.imprimindo)) .secao-deco { width: 90px; }
+  :where(body:not(.imprimindo)) .secao-deco { width: calc(90px * var(--esc, 1)); }
   /* Boneco menor, em cima do balão, com o rabicho apontando para cima. */
   :where(body:not(.imprimindo)) .personagem, :where(body:not(.imprimindo)) .fala.esq .personagem { float: none; margin: 0 auto 2px; width: max-content; }
   :where(body:not(.imprimindo)) .personagem img { height: calc(150px * var(--esc, 1)); }
@@ -304,7 +304,7 @@ body {
 <!-- Imagens fixas, uma vez cada (preenchido pelo app.js; a exportação leva só as usadas). -->
 <style id="imagens-boletim"></style>
 <!-- Só o editor usa os estilos abaixo; a exportação não os leva. -->
-<link rel="stylesheet" href="app/editor.css?v=31">
+<link rel="stylesheet" href="app/editor.css?v=32">
 </head>
 <body>
 <!-- Barra do topo. No celular, mês, extração e os botões secundários vão para
@@ -393,11 +393,11 @@ body {
 
 <div class="aviso so-editor" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="app/imagens.js?v=31"></script>
-<script src="app/conteudo.js?v=31"></script>
-<script src="app/armazenamento.js?v=31"></script>
-<script src="app/colar.js?v=31"></script>
-<script src="app/app.js?v=31"></script>
+<script src="app/imagens.js?v=32"></script>
+<script src="app/conteudo.js?v=32"></script>
+<script src="app/armazenamento.js?v=32"></script>
+<script src="app/colar.js?v=32"></script>
+<script src="app/app.js?v=32"></script>
 <script src="app/migrar.js?v=1"></script>
 </body>
 </html>

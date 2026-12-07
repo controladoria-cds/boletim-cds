@@ -615,3 +615,18 @@ body.imprimindo .pagina { width: 900px; padding: 0; }
 body.previa .faixa-titulo { cursor: default; }
 .slot-legenda, .link-bloco, .pagina-topo .titulos { cursor: grab; touch-action: none; }
 body.previa .slot-legenda, body.previa .link-bloco, body.previa .pagina-topo .titulos { cursor: default; }
+
+/* Barrinha da ilustração de fundo (por cima do conteúdo; a imagem fica atrás). */
+.deco-ajuste {
+  position: absolute; top: 46px; left: -8px; z-index: 5;
+  display: flex; align-items: center; gap: 3px;
+  max-width: 100%; opacity: .5; transition: opacity .15s;
+}
+.deco-ajuste:hover, .deco-ajuste:focus-within { opacity: 1; }
+.deco-mover {
+  padding: 1px 8px; font-size: 12px; cursor: grab; touch-action: none; user-select: none;
+  background: #fff; color: var(--texto-suave); border: 1px solid var(--borda); border-radius: 999px; white-space: nowrap;
+}
+.deco-botoes { display: none; gap: 3px; padding: 2px 4px; background: #fff; border: 1px solid var(--borda); border-radius: 999px; }
+.deco-ajuste:hover .deco-botoes, .deco-ajuste:focus-within .deco-botoes { display: flex; }
+.deco-botoes button { padding: 0 6px; font-size: 12px; }
