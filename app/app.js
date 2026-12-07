@@ -118,6 +118,7 @@
   const estado = {
     personagens: {},   // id -> { nome?, imagem? } (alterados ou novos)
     falas: {},         // id da fala -> personagem escolhido
+    ordem: {},         // id da seção -> ids dos blocos na ordem escolhida (só as seções mexidas)
     competencia: "",   // "2026-10"
     extracao: "",      // "2026-11-03"
     textos: {},        // id -> modelo alterado pelo usuário
@@ -237,12 +238,22 @@
     atualizarProgresso();
   }
 
+  // Blocos da seção na ordem escolhida pelo usuário (arrastar balão). Bloco que
+  // não está em nenhuma lista salva (novo no conteudo.js) vai para o fim da sua seção.
+  function blocosDe(secao) {
+    const salva = estado.ordem[secao.id];
+    const emAlguma = new Set(Object.values(estado.ordem).flat());
+    if (!salva) return secao.blocos.filter((b) => !emAlguma.has(b.id));
+    const lista = salva.map((id) => blocoPorId.get(id)).filter(Boolean);
+    return lista.concat(secao.blocos.filter((b) => !emAlguma.has(b.id)));
+  }
+
   function montarSecao(secao, atraso) {
     return `
       <section class="secao" id="secao-${secao.id}">
         ${secao.deco ? img(secao.deco, "secao-deco", 'alt=""') : ""}
         ${secao.titulo ? `<h2 class="faixa-titulo" data-marcador="${Colar.escapar(secao.titulo)}"></h2>` : ""}
-        ${montarBlocos(secao.blocos, atraso)}
+        ${montarBlocos(blocosDe(secao), atraso)}
       </section>`;
   }
 
@@ -268,6 +279,8 @@
     return html;
   }
 
+  const alca = () => '<span class="alca so-editor" draggable="true" title="Arrastar para outro lugar" aria-label="Arrastar">⠿</span>';
+
   function montarBloco(b, atraso, classe = "") {
     if (b.tipo === "fala") {
       const id = personagemDe(b);
@@ -277,16 +290,16 @@
             ${img(id, "", `alt="${Colar.escapar(PERSONAGENS[id].nome)}" style="${atraso()}"`)}
             ${barraBoneco(b, id)}
           </div>
-          <div class="balao">${editavel(b)}</div>
+          <div class="balao" data-bloco="${b.id}">${alca()}${editavel(b)}</div>
         </div>`;
     }
-    if (b.tipo === "texto") return `<div class="texto-livre ${classe}${b.seta ? " seta-cima" : ""}">${editavel(b)}</div>`;
+    if (b.tipo === "texto") return `<div class="texto-livre ${classe}${b.seta ? " seta-cima" : ""}" data-bloco="${b.id}">${alca()}${editavel(b)}</div>`;
     if (b.tipo === "link") {
-      return `<div class="link-bloco"><a class="link-intranet" href="${Colar.escapar(b.href)}" target="_blank" rel="noopener">${Colar.escapar(b.texto)}</a></div>`;
+      return `<div class="link-bloco" data-bloco="${b.id}"><a class="link-intranet" href="${Colar.escapar(b.href)}" target="_blank" rel="noopener">${Colar.escapar(b.texto)}</a></div>`;
     }
     if (b.tipo === "tabela") {
       return `
-        <figure class="slot ${classe}${b.limpar ? " limpar" : ""}" data-slot="${b.id}" tabindex="0"
+        <figure class="slot ${classe}${b.limpar ? " limpar" : ""}" data-slot="${b.id}" data-bloco="${b.id}" tabindex="0"
                 aria-label="Quadro para colar: ${Colar.escapar(b.rotulo)}">
           <div class="slot-barra so-editor">
             <span class="slot-rotulo" data-marcador="${Colar.escapar(b.rotulo)}"></span>
@@ -722,7 +735,7 @@
       if (!d || d.competencia !== estado.competencia) fig.remove();
     });
     copia.querySelectorAll(".pendente").forEach((el) => el.replaceWith(...el.childNodes));
-    const atributosDoEditor = ["tabindex", "title", "contenteditable", "data-texto", "data-slot", "data-marcador", "data-versao", "aria-label"];
+    const atributosDoEditor = ["tabindex", "title", "contenteditable", "data-texto", "data-slot", "data-bloco", "data-marcador", "data-versao", "aria-label"];
     copia.querySelectorAll(atributosDoEditor.map((a) => `[${a}]`).join())
       .forEach((el) => atributosDoEditor.forEach((a) => el.removeAttribute(a)));
     copia.querySelectorAll(".editavel").forEach((el) => el.classList.remove("editavel"));
@@ -884,6 +897,7 @@
     });
 
     boletim.addEventListener("dragover", (e) => {
+      if (!e.dataTransfer.types.includes("Files")) return; // arrastar balão não é arquivo
       const fig = e.target.closest(".slot");
       if (!fig) return;
       e.preventDefault();
@@ -895,6 +909,7 @@
       if (fig && !fig.contains(e.relatedTarget)) fig.classList.remove("arrastando");
     });
     boletim.addEventListener("drop", (e) => {
+      if (!e.dataTransfer.types.includes("Files")) return; // arrastar balão não é arquivo
       const fig = e.target.closest(".slot");
       if (!fig) return;
       e.preventDefault();
@@ -929,6 +944,14 @@
       $$(".slot-conteudo").forEach((c) => delete c.dataset.versao);
       atualizarMarcadores();
       atualizarProgresso();
+    });
+    ligarArrastar();
+    $("#botao-ordem").addEventListener("click", async () => {
+      if (!Object.keys(estado.ordem).length) { avisar("A ordem já é a padrão."); return; }
+      if (!confirm("Voltar balões e quadros para a ordem original?")) return;
+      estado.ordem = {};
+      await Armazenamento.apagar("ordem");
+      montar();
     });
     montarPainelCores();
     $("#botao-cores").addEventListener("click", () => {
@@ -1016,6 +1039,61 @@
     return !!salva;
   }
 
+  // ---------- Arrastar balões (mudar a ordem na folha) ----------
+
+  function ligarArrastar() {
+    const raiz = $("#boletim");
+    let arrastando = null;   // id do bloco
+    let alvo = null;         // { id, depois }
+    const limpar = () => $$(".alvo-antes, .alvo-depois").forEach((e) => e.classList.remove("alvo-antes", "alvo-depois"));
+    raiz.addEventListener("dragstart", (e) => {
+      const alcaEl = e.target.closest && e.target.closest(".alca");
+      if (!alcaEl) return;
+      const bloco = alcaEl.closest("[data-bloco]");
+      arrastando = bloco.dataset.bloco;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", arrastando);
+      e.dataTransfer.setDragImage(bloco, 24, 16);
+      bloco.classList.add("arrastado");
+    });
+    raiz.addEventListener("dragover", (e) => {
+      if (!arrastando) return;
+      const el = e.target.closest && e.target.closest("[data-bloco]");
+      limpar();
+      if (!el || el.dataset.bloco === arrastando) { alvo = null; return; }
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const depois = e.clientY > r.top + r.height / 2;
+      el.classList.add(depois ? "alvo-depois" : "alvo-antes");
+      alvo = { id: el.dataset.bloco, depois };
+    });
+    const fim = () => {
+      arrastando = null; alvo = null; limpar();
+      $$(".arrastado").forEach((e) => e.classList.remove("arrastado"));
+    };
+    raiz.addEventListener("dragend", fim);
+    raiz.addEventListener("drop", async (e) => {
+      if (!arrastando || !alvo) return;
+      e.preventDefault();
+      const mover = arrastando, ref = alvo;
+      fim();
+      await moverBloco(mover, ref.id, ref.depois);
+    });
+  }
+
+  async function moverBloco(id, idAlvo, depois) {
+    const listas = {};
+    SECOES.forEach((s) => { listas[s.id] = blocosDe(s).map((b) => b.id); });
+    const de = SECOES.find((s) => listas[s.id].includes(id));
+    listas[de.id] = listas[de.id].filter((x) => x !== id);
+    const para = SECOES.find((s) => listas[s.id].includes(idAlvo));
+    listas[para.id].splice(listas[para.id].indexOf(idAlvo) + (depois ? 1 : 0), 0, id);
+    estado.ordem[de.id] = listas[de.id];
+    estado.ordem[para.id] = listas[para.id];
+    await Armazenamento.gravar("ordem", estado.ordem);
+    montar();
+  }
+
   async function iniciar() {
     Armazenamento.aoFalhar(alertarFalhaAoSalvar);
     const avancou = await carregarCompetencia();
@@ -1032,6 +1110,7 @@
     estado.cores = (await Armazenamento.ler("cores")) || {};
     estado.personagens = (await Armazenamento.ler("personagens")) || {};
     estado.falas = (await Armazenamento.ler("falas")) || {};
+    estado.ordem = (await Armazenamento.ler("ordem")) || {};
     aplicarPersonagens();
     if (await Armazenamento.ler("ajuda-fechada")) $("#ajuda").hidden = true;
     $("#campo-mes").value = estado.competencia;

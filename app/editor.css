@@ -564,3 +564,19 @@ body.imprimindo .pagina { width: 900px; padding: 0; }
   .slot.arrastando, .barra.mais-aberta .barra-mais { animation: none; }
   .indice { transition: none; }
 }
+
+/* ---------- Arrastar balões ---------- */
+.alca {
+  position: absolute; top: -10px; left: -10px; z-index: 3;
+  width: 26px; height: 26px; line-height: 24px; text-align: center;
+  font-size: 16px; color: var(--texto-suave);
+  background: #fff; border: 1px solid var(--borda); border-radius: 50%;
+  cursor: grab; opacity: 0; transition: opacity .15s;
+  user-select: none;
+}
+.balao:hover > .alca, .texto-livre:hover > .alca, .alca:focus-visible { opacity: 1; }
+.alca:active { cursor: grabbing; }
+@media (hover: none) { .alca { opacity: .85; } }
+.arrastado { opacity: .45; }
+.alvo-antes { box-shadow: 0 -4px 0 0 var(--azul, #2a5db0); }
+.alvo-depois { box-shadow: 0 4px 0 0 var(--azul, #2a5db0); }

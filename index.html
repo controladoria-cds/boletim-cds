@@ -278,7 +278,7 @@ body {
 <!-- Imagens fixas, uma vez cada (preenchido pelo app.js; a exportação leva só as usadas). -->
 <style id="imagens-boletim"></style>
 <!-- Só o editor usa os estilos abaixo; a exportação não os leva. -->
-<link rel="stylesheet" href="app/editor.css?v=18">
+<link rel="stylesheet" href="app/editor.css?v=19">
 </head>
 <body>
 <!-- Barra do topo. No celular, mês, extração e os botões secundários vão para
@@ -315,6 +315,10 @@ body {
       <button type="button" id="botao-pdf" class="secundario">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
         <span class="rotulo">Imprimir / PDF</span>
+      </button>
+      <button type="button" id="botao-ordem" class="secundario" title="Desfazer o arrastar dos balões">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>
+        <span class="rotulo">Ordem original</span>
       </button>
       <button type="button" id="botao-limpar" class="secundario">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
@@ -363,11 +367,11 @@ body {
 
 <div class="aviso so-editor" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="app/imagens.js?v=18"></script>
-<script src="app/conteudo.js?v=18"></script>
-<script src="app/armazenamento.js?v=18"></script>
-<script src="app/colar.js?v=18"></script>
-<script src="app/app.js?v=18"></script>
+<script src="app/imagens.js?v=19"></script>
+<script src="app/conteudo.js?v=19"></script>
+<script src="app/armazenamento.js?v=19"></script>
+<script src="app/colar.js?v=19"></script>
+<script src="app/app.js?v=19"></script>
 <script src="app/migrar.js?v=1"></script>
 </body>
 </html>
