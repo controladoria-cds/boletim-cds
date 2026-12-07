@@ -243,8 +243,8 @@ window.SECOES = [
         texto: "**Muito importante** essa gestão, pois o **QUIRIUS** é a ferramenta que traz **todas as NFs** emitidas contra nossos **CNPJs**. Precisa estar em dia esse controle.\nNosso painel do **QUIRIUS** se encontra também no **QLIK SENSE**... Números extraídos em **{data_extracao}**.",
       },
       { tipo: "tabela", id: "quirius-total", largura: "meia", rotulo: "Total de documentos (print do Qlik)" },
-      { tipo: "tabela", id: "quirius-status", rotulo: "Status dos documentos por CD" },
-      { tipo: "tabela", id: "quirius-range", rotulo: "Quantidade e valor (R$) por RANGE" },
+      { tipo: "tabela", id: "quirius-status", rotulo: "Quantidade de documentos por CD" },
+      { tipo: "tabela", id: "quirius-range", rotulo: "Valor (R$) por RANGE" },
       {
         tipo: "texto", id: "quirius-texto-2",
         texto: "Acima temos a **quantidade de documentos** e, em seguida, o **valor (R$) por RANGE**.",
