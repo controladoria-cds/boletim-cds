@@ -360,6 +360,7 @@ button.icone svg { width: 22px; height: 22px; }
 
 /* ---------- Quadros de colar ---------- */
 .slot {
+  position: relative;
   border: 2px dashed var(--borda);
   border-radius: 12px;
   padding: 10px;
@@ -566,7 +567,7 @@ body.imprimindo .pagina { width: 900px; padding: 0; }
 }
 
 /* ---------- Arrastar balões ---------- */
-.alca, .alca-livre {
+.alca, .alca-livre, .redim {
   position: absolute; top: -10px; left: -10px; z-index: 3;
   width: 26px; height: 26px; line-height: 24px; text-align: center;
   font-size: 16px; color: var(--texto-suave);
@@ -575,11 +576,13 @@ body.imprimindo .pagina { width: 900px; padding: 0; }
   user-select: none;
 }
 .alca { left: 22px; }
+.redim { top: auto; left: auto; bottom: -10px; right: -10px; cursor: nwse-resize; touch-action: none; }
 .alca-livre { touch-action: none; }
-.balao:hover > .alca, .texto-livre:hover > .alca, .balao:hover > .alca-livre, .texto-livre:hover > .alca-livre,
+.balao:hover > .alca, .texto-livre:hover > .alca, .balao:hover > .alca-livre, .texto-livre:hover > .alca-livre, .balao:hover > .redim, .texto-livre:hover > .redim,
+.slot:hover > .alca, .slot:hover > .alca-livre, .slot:hover > .redim,
 .alca:focus-visible, .alca-livre:focus-visible { opacity: 1; }
 .alca:active, .alca-livre:active { cursor: grabbing; }
-@media (hover: none) { .alca, .alca-livre { opacity: .85; } }
+@media (hover: none) { .alca, .alca-livre, .redim { opacity: .85; } }
 .arrastado { opacity: .45; }
 .alvo-antes { box-shadow: 0 -4px 0 0 var(--azul, #2a5db0); }
 .alvo-depois { box-shadow: 0 4px 0 0 var(--azul, #2a5db0); }

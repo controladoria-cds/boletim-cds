@@ -92,7 +92,7 @@
   };
   const estiloCaixa = (id) => {
     const d = estado.caixas[id];
-    return estiloPos(id) + (d ? `${d.l < 100 ? `--larg:${d.l}%;` : ""}${d.f !== 1 ? `--fonte:${d.f};` : ""}` : "");
+    return estiloPos(id) + (d ? `${d.l < 100 ? `--larg:${d.l}%;` : ""}${d.f !== 1 ? `--fonte:${d.f};` : ""}${d.a ? `--alt:${d.a};` : ""}` : "");
   };
   const ajusteCaixa = (id) => `<span class="caixa-ajuste so-editor">
       <button type="button" class="secundario" data-caixa="larg-menos" data-caixa-id="${id}" title="Caixa mais estreita">↔−</button>
@@ -108,11 +108,13 @@
     else if (acao === "larg-mais") d.l = Math.min(100, d.l + 10);
     else if (acao === "letra-menos") d.f = Math.max(0.6, Math.round((d.f - 0.05) * 100) / 100);
     else if (acao === "letra-mais") d.f = Math.min(1.8, Math.round((d.f + 0.05) * 100) / 100);
-    else { d.l = 100; d.f = 1; }
-    if (d.l === 100 && d.f === 1) delete estado.caixas[id]; else estado.caixas[id] = d;
+    else { d.l = 100; d.f = 1; delete d.a; }
+    if (d.l === 100 && d.f === 1 && !d.a) delete estado.caixas[id]; else estado.caixas[id] = d;
     const el = document.querySelector(`[data-bloco="${id}"]`);
     el.style.removeProperty("--larg");
     el.style.removeProperty("--fonte");
+    el.style.removeProperty("--alt");
+    if (d.a) el.style.setProperty("--alt", d.a);
     if (d.l < 100) el.style.setProperty("--larg", d.l + "%");
     if (d.f !== 1) el.style.setProperty("--fonte", d.f);
     await Armazenamento.gravar("caixas", estado.caixas);
@@ -203,7 +205,7 @@
     personagens: {},   // id -> { nome?, imagem? } (alterados ou novos)
     falas: {},         // id da fala -> personagem escolhido
     posicoes: {},      // id do balão/texto (ou "p:"+fala, o boneco) -> { x, y } em cqi
-    caixas: {},        // id do balão/texto -> { l: largura em %, f: escala da letra }
+    caixas: {},        // id do balão/texto -> { l: largura em %, f: escala da letra, a: altura mínima em cqi }
     lados: {},         // id da fala -> "dir" ou "esq" escolhido
     bonecos: {},       // id da fala -> { e: escala, g: giro em graus }
     setas: {},         // id do texto -> rabicho escolhido ("" = sem)
@@ -369,7 +371,8 @@
   }
 
   const alca = () => '<span class="alca-livre so-editor" title="Arraste para onde quiser (duplo clique volta ao lugar)" aria-label="Mover livremente">✥</span>'
-    + '<span class="alca so-editor" draggable="true" title="Arrastar para mudar a ordem na folha" aria-label="Mudar a ordem">⇅</span>';
+    + '<span class="alca so-editor" draggable="true" title="Arrastar para mudar a ordem na folha" aria-label="Mudar a ordem">⇅</span>'
+    + '<span class="redim so-editor" title="Arraste para aumentar ou diminuir a caixa (largura e altura)" aria-label="Redimensionar">⤡</span>';
 
   function montarBloco(b, atraso, classe = "") {
     if (b.tipo === "fala") {
@@ -392,8 +395,9 @@
     }
     if (b.tipo === "tabela") {
       return `
-        <figure class="slot ${classe}${b.limpar ? " limpar" : ""}" data-slot="${b.id}" data-bloco="${b.id}" tabindex="0"
+        <figure class="slot ${classe}${b.limpar ? " limpar" : ""}" data-slot="${b.id}" data-bloco="${b.id}" style="${estiloCaixa(b.id)}" tabindex="0"
                 aria-label="Quadro para colar: ${Colar.escapar(b.rotulo)}">
+          ${alca()}
           <div class="slot-barra so-editor">
             <span class="slot-rotulo" data-marcador="${Colar.escapar(b.rotulo)}"></span>
             <span class="slot-status"></span>
@@ -1044,6 +1048,7 @@
     });
     ligarArrastar();
     ligarMoverLivre();
+    ligarRedimensionar();
     $("#botao-ordem").addEventListener("click", async () => {
       if (!Object.keys(estado.ordem).length && !Object.keys(estado.posicoes).length) { avisar("Tudo já está no lugar original."); return; }
       if (!confirm("Voltar balões, textos e bonecos ao lugar original?")) return;
@@ -1192,6 +1197,66 @@
       fim();
       await moverBloco(mover, ref.id, ref.depois);
     });
+  }
+
+  // Redimensionar: a alça ⤡ do canto inferior direito muda largura (% da seção)
+  // e altura mínima (cqi) da caixa.
+  function ligarRedimensionar() {
+    const raiz = $("#boletim");
+    let ativo = null;
+    raiz.addEventListener("pointerdown", (e) => {
+      const al = e.target.closest(".redim");
+      if (!al || document.body.classList.contains("previa") || e.button > 0) return;
+      e.preventDefault();
+      const el = al.closest("[data-bloco]");
+      const sec = el.closest(".secao");
+      const cs = getComputedStyle(sec);
+      const cont = sec.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const sonda = document.createElement("div");
+      sonda.style.cssText = "position:absolute;visibility:hidden;width:100cqi;height:0";
+      el.closest(".pagina").appendChild(sonda);
+      const un = sonda.getBoundingClientRect().width / 100 || 7;
+      sonda.remove();
+      ativo = { el, id: el.dataset.bloco, x0: e.clientX, y0: e.clientY, w0: el.offsetWidth, h0: el.offsetHeight, cont, un,
+        tabela: el.classList.contains("slot") && estado.slots[el.dataset.bloco] };
+      al.setPointerCapture(e.pointerId);
+      el.classList.add("arrastado");
+    });
+    raiz.addEventListener("pointermove", (e) => {
+      if (!ativo) return;
+      const l = Math.round(Math.min(100, Math.max(30, (ativo.w0 + e.clientX - ativo.x0) / ativo.cont * 100)));
+      const a = Math.max(0, Math.round((ativo.h0 + e.clientY - ativo.y0) / ativo.un * 10) / 10);
+      ativo.novo = { l, a };
+      ativo.el.style.setProperty("--larg", l + "%");
+      if (ativo.tabela) {
+        // Quadro de tabela: a tabela cresce e encolhe junto com a largura do quadro.
+        const novaLargura = Math.max(60, ativo.w0 + e.clientX - ativo.x0);
+        ativo.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((ativo.tabela.zoom || 1) * novaLargura / ativo.w0 * 100) / 100));
+        $(".colado", ativo.el).style.zoom = ativo.zoom;
+      } else {
+        ativo.el.style.setProperty("--alt", a);
+      }
+    });
+    const soltar = async () => {
+      if (!ativo) return;
+      const t = ativo; ativo = null;
+      t.el.classList.remove("arrastado");
+      if (!t.novo) return;
+      if (t.tabela) {
+        const d = estado.caixas[t.id] || { l: 100, f: 1 };
+        d.l = t.novo.l;
+        if (d.l === 100 && d.f === 1 && !d.a) delete estado.caixas[t.id]; else estado.caixas[t.id] = d;
+        await Armazenamento.gravar("caixas", estado.caixas);
+        await mudarZoom(t.el, t.zoom);
+        return;
+      }
+      const d = estado.caixas[t.id] || { l: 100, f: 1 };
+      d.l = t.novo.l; d.a = t.novo.a;
+      if (d.l === 100 && d.f === 1 && d.a < 1) delete estado.caixas[t.id]; else estado.caixas[t.id] = d;
+      await Armazenamento.gravar("caixas", estado.caixas);
+    };
+    raiz.addEventListener("pointerup", soltar);
+    raiz.addEventListener("pointercancel", soltar);
   }
 
   // Mover livre: arrasta o balão/texto (pela alça ✥) ou o boneco (pela imagem)
