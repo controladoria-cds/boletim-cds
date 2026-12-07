@@ -17,7 +17,7 @@
 // Tipos de bloco:
 //   fala    personagem grande + balão. lado "dir" põe o boneco à direita.
 //           Os blocos seguintes ficam ao lado do boneco enquanto houver altura.
-//   texto   caixa de texto sem boneco
+//   texto   caixa de texto sem boneco (seta: true = rabicho na borda de cima, apontando para o boneco acima)
 //   tabela  lugar para colar a tabela do Excel ou um print
 //           (largura "meia" coloca duas lado a lado; "legenda" sai no boletim)
 //   link    endereço clicável
@@ -63,7 +63,7 @@ window.SECOES = [
       },
       { tipo: "tabela", id: "cong-mensal", rotulo: "Congelamento mês a mês por CD (ranking JAN a DEZ)" },
       {
-        tipo: "texto", id: "cong-mensal-morlus",
+        tipo: "texto", id: "cong-mensal-morlus", seta: true,
         texto: "Aqui apresentamos o **congelamento de estoques** em cada **CD com controladoria mês a mês em {ano}**. Falamos de **contábil vs físico dos estoques**... A **meta** é no máximo **0,35%**.",
       },
     ],

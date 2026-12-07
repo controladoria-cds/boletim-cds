@@ -138,6 +138,17 @@ body {
 .fala.dir .balao::after { right: -19px; border-left-color: #fff; }
 .fala.esq .balao::before { left: -24px; border-right-color: var(--tinta); }
 .fala.esq .balao::after { left: -19px; border-right-color: #fff; }
+/* Rabicho no topo do texto sem boneco, apontando para cima (boneco da fala acima). */
+.seta-cima::before, .seta-cima::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-color: transparent;
+}
+.seta-cima::before { top: -24px; right: 60px; border-width: 12px; border-bottom-color: var(--tinta); }
+.seta-cima::after { top: -19px; right: 62px; border-width: 10px; border-bottom-color: #fff; }
 .pendente { background: var(--pendente); border-radius: 3px; padding: 0 2px; }
 
 /* ---------- Tabelas coladas ---------- */
@@ -266,7 +277,7 @@ body {
 <!-- Imagens fixas, uma vez cada (preenchido pelo app.js; a exportação leva só as usadas). -->
 <style id="imagens-boletim"></style>
 <!-- Só o editor usa os estilos abaixo; a exportação não os leva. -->
-<link rel="stylesheet" href="app/editor.css?v=15">
+<link rel="stylesheet" href="app/editor.css?v=16">
 </head>
 <body>
 <!-- Barra do topo. No celular, mês, extração e os botões secundários vão para
@@ -351,11 +362,11 @@ body {
 
 <div class="aviso so-editor" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="app/imagens.js?v=15"></script>
-<script src="app/conteudo.js?v=15"></script>
-<script src="app/armazenamento.js?v=15"></script>
-<script src="app/colar.js?v=15"></script>
-<script src="app/app.js?v=15"></script>
+<script src="app/imagens.js?v=16"></script>
+<script src="app/conteudo.js?v=16"></script>
+<script src="app/armazenamento.js?v=16"></script>
+<script src="app/colar.js?v=16"></script>
+<script src="app/app.js?v=16"></script>
 <script src="app/migrar.js?v=1"></script>
 </body>
 </html>

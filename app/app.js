@@ -280,7 +280,7 @@
           <div class="balao">${editavel(b)}</div>
         </div>`;
     }
-    if (b.tipo === "texto") return `<div class="texto-livre ${classe}">${editavel(b)}</div>`;
+    if (b.tipo === "texto") return `<div class="texto-livre ${classe}${b.seta ? " seta-cima" : ""}">${editavel(b)}</div>`;
     if (b.tipo === "link") {
       return `<div class="link-bloco"><a class="link-intranet" href="${Colar.escapar(b.href)}" target="_blank" rel="noopener">${Colar.escapar(b.texto)}</a></div>`;
     }
