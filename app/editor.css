@@ -580,3 +580,13 @@ body.imprimindo .pagina { width: 900px; padding: 0; }
 .arrastado { opacity: .45; }
 .alvo-antes { box-shadow: 0 -4px 0 0 var(--azul, #2a5db0); }
 .alvo-depois { box-shadow: 0 4px 0 0 var(--azul, #2a5db0); }
+
+.boneco-forma { display: flex; gap: 3px; justify-content: center; width: 100%; }
+.rabicho-btn {
+  position: absolute; top: -12px; right: 12px; z-index: 3;
+  padding: 1px 8px; font-size: 12px; background: #fff;
+  color: var(--texto-suave); border: 1px solid var(--borda); border-radius: 999px;
+  opacity: 0; transition: opacity .15s; cursor: pointer;
+}
+.texto-livre:hover > .rabicho-btn, .rabicho-btn:focus-visible { opacity: 1; }
+@media (hover: none) { .rabicho-btn { opacity: .85; } }

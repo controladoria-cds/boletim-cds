@@ -17,7 +17,7 @@
 // Tipos de bloco:
 //   fala    personagem grande + balão. lado "dir" põe o boneco à direita.
 //           Os blocos seguintes ficam ao lado do boneco enquanto houver altura.
-//   texto   caixa de texto sem boneco (seta: true = rabicho na borda de cima, apontando para o boneco acima)
+//   texto   caixa de texto sem boneco (seta: true = rabicho inicial em cima; o usuário troca no botão Rabicho)
 //   tabela  (limpar: true = desce abaixo dos bonecos e usa a largura toda)
 //           lugar para colar a tabela do Excel ou um print
 //           (largura "meia" coloca duas lado a lado; "legenda" sai no boletim)

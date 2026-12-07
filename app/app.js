@@ -67,6 +67,13 @@
       <button type="button" class="secundario" data-boneco="nome" title="Renomear">Nome</button>
       <button type="button" class="secundario" data-boneco="novo" title="Adicionar personagem novo nesta fala">Novo</button>
       <button type="button" class="secundario" data-boneco="restaurar" title="Voltar ao personagem padrão">Padrão</button>
+      <span class="boneco-forma">
+        <button type="button" class="secundario" data-boneco="menos" title="Diminuir o boneco">A−</button>
+        <button type="button" class="secundario" data-boneco="mais" title="Aumentar o boneco">A+</button>
+        <button type="button" class="secundario" data-boneco="giro-esq" title="Girar para a esquerda">⟲</button>
+        <button type="button" class="secundario" data-boneco="giro-dir" title="Girar para a direita">⟳</button>
+        <button type="button" class="secundario" data-boneco="forma-zero" title="Tamanho e giro originais">1:1</button>
+      </span>
     </div>`;
   }
 
@@ -78,7 +85,42 @@
     campoArquivo.click();
   });
 
+  const estiloBoneco = (fala) => {
+    const d = estado.bonecos[fala];
+    return d ? `;--esc:${d.e};--giro:${d.g}deg` : "";
+  };
+
+  async function formaBoneco(acao, fala) {
+    const d = estado.bonecos[fala] || { e: 1, g: 0 };
+    if (acao === "mais") d.e = Math.min(2.5, Math.round((d.e + 0.1) * 100) / 100);
+    else if (acao === "menos") d.e = Math.max(0.4, Math.round((d.e - 0.1) * 100) / 100);
+    else if (acao === "giro-esq") d.g = Math.max(-45, d.g - 5);
+    else if (acao === "giro-dir") d.g = Math.min(45, d.g + 5);
+    else { d.e = 1; d.g = 0; }
+    if (d.e === 1 && d.g === 0) delete estado.bonecos[fala]; else estado.bonecos[fala] = d;
+    const img = document.querySelector(`[data-fala="${fala}"]`).closest(".personagem").querySelector("img");
+    img.style.setProperty("--esc", d.e);
+    img.style.setProperty("--giro", d.g + "deg");
+    await Armazenamento.gravar("bonecos", estado.bonecos);
+  }
+
+  // Rabicho dos textos sem boneco: sem, cima/baixo e direita/esquerda.
+  const SETAS = ["", "cima-dir", "cima-esq", "baixo-dir", "baixo-esq"];
+  const setaDe = (b) => (b.id in estado.setas ? estado.setas[b.id] : b.seta ? "cima-dir" : "");
+
+  async function girarSeta(id) {
+    const b = blocoPorId.get(id);
+    const prox = SETAS[(SETAS.indexOf(setaDe(b)) + 1) % SETAS.length];
+    estado.setas[id] = prox;
+    await Armazenamento.gravar("setas", estado.setas);
+    const el = document.querySelector(`.texto-livre[data-bloco="${id}"]`);
+    el.classList.remove(...SETAS.filter(Boolean).map((x) => "seta-" + x));
+    if (prox) el.classList.add("seta-" + prox);
+    el.querySelector(".rabicho-btn").textContent = prox ? "Rabicho: " + prox.replace("-", " ") : "Rabicho: não";
+  }
+
   async function acaoBoneco(acao, fala, seletor) {
+    if (["mais", "menos", "giro-esq", "giro-dir", "forma-zero"].includes(acao)) return formaBoneco(acao, fala);
     const b = blocoPorId.get(fala);
     const id = personagemDe(b);
     if (acao === "trocar") {
@@ -118,6 +160,8 @@
   const estado = {
     personagens: {},   // id -> { nome?, imagem? } (alterados ou novos)
     falas: {},         // id da fala -> personagem escolhido
+    bonecos: {},       // id da fala -> { e: escala, g: giro em graus }
+    setas: {},         // id do texto -> rabicho escolhido ("" = sem)
     ordem: {},         // id da seção -> ids dos blocos na ordem escolhida (só as seções mexidas)
     competencia: "",   // "2026-10"
     extracao: "",      // "2026-11-03"
@@ -287,13 +331,16 @@
       return `
         <div class="fala ${b.lado === "dir" ? "dir" : "esq"}">
           <div class="personagem">
-            ${img(id, "", `alt="${Colar.escapar(PERSONAGENS[id].nome)}" style="${atraso()}"`)}
+            ${img(id, "", `alt="${Colar.escapar(PERSONAGENS[id].nome)}" style="${atraso()}${estiloBoneco(b.id)}"`)}
             ${barraBoneco(b, id)}
           </div>
           <div class="balao" data-bloco="${b.id}">${alca()}${editavel(b)}</div>
         </div>`;
     }
-    if (b.tipo === "texto") return `<div class="texto-livre ${classe}${b.seta ? " seta-cima" : ""}" data-bloco="${b.id}">${alca()}${editavel(b)}</div>`;
+    if (b.tipo === "texto") return (() => {
+      const seta = setaDe(b);
+      return `<div class="texto-livre ${classe}${seta ? " seta-" + seta : ""}" data-bloco="${b.id}">${alca()}<button type="button" class="rabicho-btn so-editor" data-rabicho="${b.id}" title="Trocar o rabicho (ponta do balão)">${seta ? "Rabicho: " + seta.replace("-", " ") : "Rabicho: não"}</button>${editavel(b)}</div>`;
+    })();
     if (b.tipo === "link") {
       return `<div class="link-bloco" data-bloco="${b.id}"><a class="link-intranet" href="${Colar.escapar(b.href)}" target="_blank" rel="noopener">${Colar.escapar(b.texto)}</a></div>`;
     }
@@ -837,6 +884,8 @@
 
     boletim.addEventListener("click", (e) => {
       if (document.body.classList.contains("previa")) return;
+      const rab = e.target.closest("[data-rabicho]");
+      if (rab) { girarSeta(rab.dataset.rabicho); return; }
       const boneco = e.target.closest("[data-boneco]");
       if (boneco) {
         if (boneco.tagName === "BUTTON") acaoBoneco(boneco.dataset.boneco, boneco.closest("[data-fala]").dataset.fala);
@@ -1111,6 +1160,8 @@
     estado.personagens = (await Armazenamento.ler("personagens")) || {};
     estado.falas = (await Armazenamento.ler("falas")) || {};
     estado.ordem = (await Armazenamento.ler("ordem")) || {};
+    estado.bonecos = (await Armazenamento.ler("bonecos")) || {};
+    estado.setas = (await Armazenamento.ler("setas")) || {};
     aplicarPersonagens();
     if (await Armazenamento.ler("ajuda-fechada")) $("#ajuda").hidden = true;
     $("#campo-mes").value = estado.competencia;

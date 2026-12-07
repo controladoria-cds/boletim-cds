@@ -99,8 +99,9 @@ body {
 .personagem img {
   display: block;
   height: 330px;
-  height: clamp(150px, 34cqi, 330px);
+  height: calc(clamp(150px, 34cqi, 330px) * var(--esc, 1));
   width: auto;
+  rotate: var(--giro, 0deg); /* propriedade própria: soma com a animação em transform */
   transform-origin: 50% 100%;
   filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .18));
 }
@@ -139,7 +140,8 @@ body {
 .fala.esq .balao::before { left: -24px; border-right-color: var(--tinta); }
 .fala.esq .balao::after { left: -19px; border-right-color: #fff; }
 /* Rabicho no topo do texto sem boneco, apontando para cima (boneco da fala acima). */
-.seta-cima::before, .seta-cima::after {
+.seta-cima-dir::before, .seta-cima-dir::after, .seta-cima-esq::before, .seta-cima-esq::after,
+.seta-baixo-dir::before, .seta-baixo-dir::after, .seta-baixo-esq::before, .seta-baixo-esq::after {
   content: "";
   position: absolute;
   width: 0;
@@ -147,8 +149,14 @@ body {
   border-style: solid;
   border-color: transparent;
 }
-.seta-cima::before { top: -24px; right: 60px; border-width: 12px; border-bottom-color: var(--tinta); }
-.seta-cima::after { top: -19px; right: 62px; border-width: 10px; border-bottom-color: #fff; }
+.seta-cima-dir::before, .seta-cima-esq::before { top: -24px; border-width: 12px; border-bottom-color: var(--tinta); }
+.seta-cima-dir::after, .seta-cima-esq::after { top: -19px; border-width: 10px; border-bottom-color: #fff; }
+.seta-baixo-dir::before, .seta-baixo-esq::before { bottom: -24px; border-width: 12px; border-top-color: var(--tinta); }
+.seta-baixo-dir::after, .seta-baixo-esq::after { bottom: -19px; border-width: 10px; border-top-color: #fff; }
+.seta-cima-dir::before, .seta-baixo-dir::before { right: 60px; }
+.seta-cima-dir::after, .seta-baixo-dir::after { right: 62px; }
+.seta-cima-esq::before, .seta-baixo-esq::before { left: 60px; }
+.seta-cima-esq::after, .seta-baixo-esq::after { left: 62px; }
 .pendente { background: var(--pendente); border-radius: 3px; padding: 0 2px; }
 
 /* ---------- Tabelas coladas ---------- */
@@ -245,7 +253,7 @@ body {
   :where(body:not(.imprimindo)) .secao-deco { width: 90px; }
   /* Boneco menor, em cima do balão, com o rabicho apontando para cima. */
   :where(body:not(.imprimindo)) .personagem, :where(body:not(.imprimindo)) .fala.esq .personagem { float: none; margin: 0 auto 2px; width: max-content; }
-  :where(body:not(.imprimindo)) .personagem img { height: 150px; }
+  :where(body:not(.imprimindo)) .personagem img { height: calc(150px * var(--esc, 1)); }
   :where(body:not(.imprimindo)) .fala .balao { margin-top: 16px; }
   :where(body:not(.imprimindo)) .fala.dir .balao::before, :where(body:not(.imprimindo)) .fala.esq .balao::before {
     top: -24px; left: 50%; right: auto; margin: 0 0 0 -12px;
@@ -278,7 +286,7 @@ body {
 <!-- Imagens fixas, uma vez cada (preenchido pelo app.js; a exportação leva só as usadas). -->
 <style id="imagens-boletim"></style>
 <!-- Só o editor usa os estilos abaixo; a exportação não os leva. -->
-<link rel="stylesheet" href="app/editor.css?v=19">
+<link rel="stylesheet" href="app/editor.css?v=20">
 </head>
 <body>
 <!-- Barra do topo. No celular, mês, extração e os botões secundários vão para
@@ -367,11 +375,11 @@ body {
 
 <div class="aviso so-editor" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="app/imagens.js?v=19"></script>
-<script src="app/conteudo.js?v=19"></script>
-<script src="app/armazenamento.js?v=19"></script>
-<script src="app/colar.js?v=19"></script>
-<script src="app/app.js?v=19"></script>
+<script src="app/imagens.js?v=20"></script>
+<script src="app/conteudo.js?v=20"></script>
+<script src="app/armazenamento.js?v=20"></script>
+<script src="app/colar.js?v=20"></script>
+<script src="app/app.js?v=20"></script>
 <script src="app/migrar.js?v=1"></script>
 </body>
 </html>
