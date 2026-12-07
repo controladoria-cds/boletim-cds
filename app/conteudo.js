@@ -161,6 +161,10 @@ window.SECOES = [
         tipo: "texto", id: "ajustes-texto",
         texto: "Esta traz o **resultado geral de {ano}** até o **último mês fechado**.\nDe acordo com a nova **POLÍTICA DE INVENTÁRIOS**, o CD que apresentar acima de **0,50%** deverá executar **2 inventários** em **{ano_prox}**.",
       },
+      {
+        tipo: "fala", id: "ajustes-ano-borba", personagem: "borba", lado: "dir",
+        texto: "Acompanhem abaixo o **acumulado de {ano}** de cada CD.",
+      },
       { tipo: "tabela", id: "ajustes-ano", rotulo: "Ajustes acumulados no ano por CD", legenda: "Acumulado {ano}" },
     ],
   },
