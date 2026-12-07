@@ -148,8 +148,13 @@ body {
 .fala.esq .balao::after { left: -19px; border-right-color: #fff; }
 /* Rabicho no topo do texto sem boneco, apontando para cima (boneco da fala acima). */
 .seta-cima-dir::before, .seta-cima-dir::after, .seta-cima-esq::before, .seta-cima-esq::after,
-.seta-lado-dir::before, .seta-lado-dir::after, .seta-lado-esq::before, .seta-lado-esq::after,
-.seta-baixo-dir::before, .seta-baixo-dir::after, .seta-baixo-esq::before, .seta-baixo-esq::after {
+/* Balão com rabicho escolhido: apaga o rabicho padrão (do lado do boneco) antes. */
+.fala .balao[class*="seta-"]::before, .fala .balao[class*="seta-"]::after {
+  top: auto; right: auto; bottom: auto; left: auto; margin: 0; border-color: transparent;
+}
+.fala .balao.seta-nenhum::before, .fala .balao.seta-nenhum::after { display: none; }
+:is(.texto-livre, .fala .balao).seta-lado-dir::before, :is(.texto-livre, .fala .balao).seta-lado-dir::after, :is(.texto-livre, .fala .balao).seta-lado-esq::before, :is(.texto-livre, .fala .balao).seta-lado-esq::after,
+:is(.texto-livre, .fala .balao).seta-baixo-dir::before, :is(.texto-livre, .fala .balao).seta-baixo-dir::after, :is(.texto-livre, .fala .balao).seta-baixo-esq::before, :is(.texto-livre, .fala .balao).seta-baixo-esq::after {
   content: "";
   position: absolute;
   width: 0;
@@ -157,20 +162,20 @@ body {
   border-style: solid;
   border-color: transparent;
 }
-.seta-cima-dir::before, .seta-cima-esq::before { top: -24px; border-width: 12px; border-bottom-color: var(--tinta); }
-.seta-cima-dir::after, .seta-cima-esq::after { top: -19px; border-width: 10px; border-bottom-color: #fff; }
-.seta-baixo-dir::before, .seta-baixo-esq::before { bottom: -24px; border-width: 12px; border-top-color: var(--tinta); }
-.seta-baixo-dir::after, .seta-baixo-esq::after { bottom: -19px; border-width: 10px; border-top-color: #fff; }
-.seta-lado-dir::before, .seta-lado-esq::before { top: 50%; margin-top: -12px; border-width: 12px; }
-.seta-lado-dir::after, .seta-lado-esq::after { top: 50%; margin-top: -10px; border-width: 10px; }
-.seta-lado-dir::before { right: -24px; border-left-color: var(--tinta); }
-.seta-lado-dir::after { right: -19px; border-left-color: #fff; }
-.seta-lado-esq::before { left: -24px; border-right-color: var(--tinta); }
-.seta-lado-esq::after { left: -19px; border-right-color: #fff; }
-.seta-cima-dir::before, .seta-baixo-dir::before { right: 60px; }
-.seta-cima-dir::after, .seta-baixo-dir::after { right: 62px; }
-.seta-cima-esq::before, .seta-baixo-esq::before { left: 60px; }
-.seta-cima-esq::after, .seta-baixo-esq::after { left: 62px; }
+:is(.texto-livre, .fala .balao).seta-cima-dir::before, :is(.texto-livre, .fala .balao).seta-cima-esq::before { top: -24px; border-width: 12px; border-bottom-color: var(--tinta); }
+:is(.texto-livre, .fala .balao).seta-cima-dir::after, :is(.texto-livre, .fala .balao).seta-cima-esq::after { top: -19px; border-width: 10px; border-bottom-color: #fff; }
+:is(.texto-livre, .fala .balao).seta-baixo-dir::before, :is(.texto-livre, .fala .balao).seta-baixo-esq::before { bottom: -24px; border-width: 12px; border-top-color: var(--tinta); }
+:is(.texto-livre, .fala .balao).seta-baixo-dir::after, :is(.texto-livre, .fala .balao).seta-baixo-esq::after { bottom: -19px; border-width: 10px; border-top-color: #fff; }
+:is(.texto-livre, .fala .balao).seta-lado-dir::before, :is(.texto-livre, .fala .balao).seta-lado-esq::before { top: 50%; margin-top: -12px; border-width: 12px; }
+:is(.texto-livre, .fala .balao).seta-lado-dir::after, :is(.texto-livre, .fala .balao).seta-lado-esq::after { top: 50%; margin-top: -10px; border-width: 10px; }
+:is(.texto-livre, .fala .balao).seta-lado-dir::before { right: -24px; border-left-color: var(--tinta); }
+:is(.texto-livre, .fala .balao).seta-lado-dir::after { right: -19px; border-left-color: #fff; }
+:is(.texto-livre, .fala .balao).seta-lado-esq::before { left: -24px; border-right-color: var(--tinta); }
+:is(.texto-livre, .fala .balao).seta-lado-esq::after { left: -19px; border-right-color: #fff; }
+:is(.texto-livre, .fala .balao).seta-cima-dir::before, :is(.texto-livre, .fala .balao).seta-baixo-dir::before { right: 60px; }
+:is(.texto-livre, .fala .balao).seta-cima-dir::after, :is(.texto-livre, .fala .balao).seta-baixo-dir::after { right: 62px; }
+:is(.texto-livre, .fala .balao).seta-cima-esq::before, :is(.texto-livre, .fala .balao).seta-baixo-esq::before { left: 60px; }
+:is(.texto-livre, .fala .balao).seta-cima-esq::after, :is(.texto-livre, .fala .balao).seta-baixo-esq::after { left: 62px; }
 .pendente { background: var(--pendente); border-radius: 3px; padding: 0 2px; }
 
 /* ---------- Tabelas coladas ---------- */
@@ -300,7 +305,7 @@ body {
 <!-- Imagens fixas, uma vez cada (preenchido pelo app.js; a exportação leva só as usadas). -->
 <style id="imagens-boletim"></style>
 <!-- Só o editor usa os estilos abaixo; a exportação não os leva. -->
-<link rel="stylesheet" href="app/editor.css?v=26">
+<link rel="stylesheet" href="app/editor.css?v=29">
 </head>
 <body>
 <!-- Barra do topo. No celular, mês, extração e os botões secundários vão para
@@ -389,11 +394,11 @@ body {
 
 <div class="aviso so-editor" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="app/imagens.js?v=26"></script>
-<script src="app/conteudo.js?v=26"></script>
-<script src="app/armazenamento.js?v=26"></script>
-<script src="app/colar.js?v=26"></script>
-<script src="app/app.js?v=26"></script>
+<script src="app/imagens.js?v=29"></script>
+<script src="app/conteudo.js?v=29"></script>
+<script src="app/armazenamento.js?v=29"></script>
+<script src="app/colar.js?v=29"></script>
+<script src="app/app.js?v=29"></script>
 <script src="app/migrar.js?v=1"></script>
 </body>
 </html>

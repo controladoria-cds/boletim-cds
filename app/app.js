@@ -143,17 +143,21 @@
 
   // Rabicho dos textos sem boneco: sem, cima/baixo e direita/esquerda.
   const SETAS = ["", "cima-dir", "cima-esq", "baixo-dir", "baixo-esq", "lado-dir", "lado-esq"];
+  const rotuloSeta = (b, seta) => "Rabicho: " + (seta ? seta.replace("-", " ") : b.tipo === "fala" ? "padrão" : "não");
+  const botaoSeta = (b, seta) => `<button type="button" class="rabicho-btn so-editor" data-rabicho="${b.id}" title="Trocar o rabicho (ponta do balão)">${rotuloSeta(b, seta)}</button>`;
   const setaDe = (b) => (b.id in estado.setas ? estado.setas[b.id] : b.seta ? "cima-dir" : "");
 
   async function girarSeta(id) {
     const b = blocoPorId.get(id);
-    const prox = SETAS[(SETAS.indexOf(setaDe(b)) + 1) % SETAS.length];
+    // Balão com boneco ainda tem "nenhum" (o padrão aponta para o boneco).
+    const ciclo = b.tipo === "fala" ? SETAS.concat("nenhum") : SETAS;
+    const prox = ciclo[(ciclo.indexOf(setaDe(b)) + 1) % ciclo.length];
     estado.setas[id] = prox;
     await Armazenamento.gravar("setas", estado.setas);
-    const el = document.querySelector(`.texto-livre[data-bloco="${id}"]`);
-    el.classList.remove(...SETAS.filter(Boolean).map((x) => "seta-" + x));
+    const el = document.querySelector(`[data-bloco="${id}"]`);
+    el.classList.remove(...SETAS.concat("nenhum").filter(Boolean).map((x) => "seta-" + x));
     if (prox) el.classList.add("seta-" + prox);
-    el.querySelector(".rabicho-btn").textContent = prox ? "Rabicho: " + prox.replace("-", " ") : "Rabicho: não";
+    el.querySelector(".rabicho-btn").textContent = rotuloSeta(b, prox);
   }
 
   async function acaoBoneco(acao, fala, seletor) {
@@ -323,7 +327,7 @@
         <div class="moldura">
           ${pg.secoes.map((s) => montarSecao(s, atraso)).join("")}
         </div>
-        <p class="pagina-rodape">${Colar.escapar(BOLETIM.rodape)}</p>
+        <div class="pagina-rodape">${editavel(blocoPorId.get("rodape"))}</div>
       </article>`).join("");
     atualizarMarcadores(m);
     atualizarProgresso();
@@ -343,7 +347,7 @@
     return `
       <section class="secao" id="secao-${secao.id}">
         ${secao.deco ? img(secao.deco, "secao-deco", 'alt=""') : ""}
-        ${secao.titulo ? `<h2 class="faixa-titulo" data-marcador="${Colar.escapar(secao.titulo)}"></h2>` : ""}
+        ${secao.titulo ? `<h2 class="faixa-titulo" style="${estiloPos("t:" + secao.id)}" title="Arraste para mover (duplo clique volta ao lugar)" data-marcador="${Colar.escapar(secao.titulo)}"></h2>` : ""}
         ${montarBlocos(blocosDe(secao), atraso)}
       </section>`;
   }
@@ -383,12 +387,12 @@
             ${img(id, "", `alt="${Colar.escapar(PERSONAGENS[id].nome)}" style="${atraso()}${estiloBoneco(b.id)}" draggable="false"`)}
             ${barraBoneco(b, id)}
           </div>
-          <div class="balao" data-bloco="${b.id}" style="${estiloCaixa(b.id)}">${alca()}${ajusteCaixa(b.id)}${editavel(b)}</div>
+          <div class="balao${setaDe(b) ? " seta-" + setaDe(b) : ""}" data-bloco="${b.id}" style="${estiloCaixa(b.id)}">${alca()}${ajusteCaixa(b.id)}${botaoSeta(b, setaDe(b))}${editavel(b)}</div>
         </div>`;
     }
     if (b.tipo === "texto") return (() => {
       const seta = setaDe(b);
-      return `<div class="texto-livre ${classe}${seta ? " seta-" + seta : ""}" data-bloco="${b.id}" style="${estiloCaixa(b.id)}">${alca()}${ajusteCaixa(b.id)}<button type="button" class="rabicho-btn so-editor" data-rabicho="${b.id}" title="Trocar o rabicho (ponta do balão)">${seta ? "Rabicho: " + seta.replace("-", " ") : "Rabicho: não"}</button>${editavel(b)}</div>`;
+      return `<div class="texto-livre ${classe}${seta ? " seta-" + seta : ""}" data-bloco="${b.id}" style="${estiloCaixa(b.id)}">${alca()}${ajusteCaixa(b.id)}${botaoSeta(b, seta)}${editavel(b)}</div>`;
     })();
     if (b.tipo === "link") {
       return `<div class="link-bloco" data-bloco="${b.id}"><a class="link-intranet" href="${Colar.escapar(b.href)}" target="_blank" rel="noopener">${Colar.escapar(b.texto)}</a></div>`;
@@ -422,6 +426,8 @@
 
   const blocoPorId = new Map();
   SECOES.forEach((s) => s.blocos.forEach((b) => b.id && blocoPorId.set(b.id, b)));
+  // O rodapé é um texto só, igual em todas as folhas: editar um muda todos.
+  blocoPorId.set("rodape", { id: "rodape", tipo: "rodape", texto: BOLETIM.rodape });
   const modeloDe = (id) => (id in estado.textos ? estado.textos[id] : blocoPorId.get(id).texto);
 
   function atualizarMarcadores(m = marcadores()) {
@@ -1268,6 +1274,8 @@
     const alvoDe = (t) => {
       const al = t.closest(".alca-livre");
       if (al) { const el = al.closest("[data-bloco]"); return { el, chave: el.dataset.bloco }; }
+      const ft = t.closest(".faixa-titulo");
+      if (ft) return { el: ft, chave: "t:" + ft.closest(".secao").id.replace(/^secao-/, "") };
       const im = t.closest(".personagem img");
       if (im) { const el = im.closest(".personagem"); return { el, chave: "p:" + el.querySelector("[data-fala]").dataset.fala }; }
       return null;

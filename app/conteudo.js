@@ -316,7 +316,7 @@ window.SECOES = [
       },
       {
         tipo: "link",
-        href: "https://intranetjbs.com.br/area/Foods/Executiva-Adm.-e-Financeira/gerencia-controladoria-cds/Paginas/default.aspx",
+        href: "https://intranet.jbs.com.br/knowledge/group/controladoria_cds/",
         texto: "Página da Controladoria CDs na intranet",
       },
     ],
