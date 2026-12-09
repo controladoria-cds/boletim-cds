@@ -14,7 +14,7 @@ Editor do **Boletim Informativo – CDs MI** da Controladoria: cola as tabelas d
 - Quadro **amarelo** = tabela de outro mês; não entra no boletim até receber a nova.
 - **Índice das folhas** (fixo à esquerda em tela larga; ☰ nas menores): 10 folhas, tabelas com ✓ colada, ○ vazia, ! outro mês.
 - **Pré-visualizar** mostra o boletim final; **Voltar à edição** ou `Esc` volta.
-- Telas estreitas: mês, extração e botões secundários no menu **⋯**. A lua alterna o modo escuro do editor (o boletim fica claro).
+- Barra: só "Gerar boletim HTML" fica solto; mês, extração e botões secundários ficam no menu **Mais (⋯)** (Esc fecha). A lua alterna o modo escuro do editor (o boletim fica claro).
 
 ## Visual
 - 10 folhas com moldura dourada, cabeçalho "Boletim Informativo {mês}/{ano}" (logos Seara, Prevenção de Perdas, Controladoria) e frase no rodapé; faixa dourada nos títulos; ilustrações clarinhas como marca d'água.

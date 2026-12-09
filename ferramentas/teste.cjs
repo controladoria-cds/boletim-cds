@@ -43,6 +43,7 @@ async function abrir(perfil, data, largura = 1400) {
 }
 
 async function mudarCampo(page, sel, valor) {
+  if (!(await page.isVisible(sel))) await page.click("#botao-mais"); // campos ficam no menu "Mais"
   await page.fill(sel, valor);
   await page.dispatchEvent(sel, "change");
   await page.waitForTimeout(200);

@@ -304,11 +304,11 @@ body {
 <!-- Imagens fixas, uma vez cada (preenchido pelo app.js; a exportação leva só as usadas). -->
 <style id="imagens-boletim"></style>
 <!-- Só o editor usa os estilos abaixo; a exportação não os leva. -->
-<link rel="stylesheet" href="app/editor.css?v=32">
+<link rel="stylesheet" href="app/editor.css?v=33">
 </head>
 <body>
 <!-- Barra do topo. No celular, mês, extração e os botões secundários vão para
-     o menu "⋯" (#barra-mais); no computador eles ficam soltos na barra. -->
+     o menu "⋯" (#barra-mais); em qualquer largura. -->
 <header class="barra so-editor" id="barra">
   <button type="button" id="botao-indice" class="icone" aria-label="Folhas e tabelas" aria-expanded="false" aria-controls="indice" title="Folhas e tabelas">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -366,6 +366,7 @@ body {
   </button>
   <button type="button" id="botao-mais" class="icone" aria-label="Mais opções" aria-expanded="false" aria-controls="barra-mais" title="Mais opções">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    <span class="rotulo">Mais</span>
   </button>
   <div class="linha-progresso" aria-hidden="true"><span id="linha-progresso"></span></div>
 </header>
@@ -393,11 +394,11 @@ body {
 
 <div class="aviso so-editor" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="app/imagens.js?v=32"></script>
-<script src="app/conteudo.js?v=32"></script>
-<script src="app/armazenamento.js?v=32"></script>
-<script src="app/colar.js?v=32"></script>
-<script src="app/app.js?v=32"></script>
+<script src="app/imagens.js?v=33"></script>
+<script src="app/conteudo.js?v=33"></script>
+<script src="app/armazenamento.js?v=33"></script>
+<script src="app/colar.js?v=33"></script>
+<script src="app/app.js?v=33"></script>
 <script src="app/migrar.js?v=1"></script>
 </body>
 </html>

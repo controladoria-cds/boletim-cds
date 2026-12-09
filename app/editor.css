@@ -120,10 +120,7 @@ button.icone svg { width: 22px; height: 22px; }
 .barra button { display: inline-flex; align-items: center; gap: 7px; }
 .barra button.secundario { background: var(--e-superficie); color: var(--e-destaque); border-color: var(--e-borda); }
 .barra button.secundario:hover { background: var(--e-superficie-2); border-color: var(--e-destaque); }
-/* No computador o conteúdo do menu "⋯" fica solto na barra. */
-.barra-mais { display: contents; }
 .barra-acoes { position: relative; display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
-#botao-mais { display: none; }
 /* O botão de tema só mostra o ícone (o nome fica na dica). */
 #botao-tema .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -158,32 +155,30 @@ button.icone svg { width: 22px; height: 22px; }
   .barra-acoes .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .barra-acoes button.secundario { padding: 7px 9px; }
 }
-/* Telas menores: mês, extração e botões secundários vão para o menu "⋯". */
-@media screen and (max-width: 1099px) {
-  #botao-mais { display: inline-grid; }
-  .barra-mais {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 12px;
-    z-index: 30;
-    display: none;
-    flex-direction: column;
-    gap: 12px;
-    width: min(320px, calc(100vw - 24px));
-    padding: 14px;
-    background: var(--e-superficie);
-    border: 1px solid var(--e-borda);
-    border-radius: 12px;
-    box-shadow: 0 12px 32px var(--e-sombra);
-  }
-  .barra.mais-aberta .barra-mais { display: flex; animation: abrir-menu .16s ease-out; }
-  .barra-mais input { width: 100%; }
-  .barra-mais .barra-acoes { flex-direction: column; align-items: stretch; margin: 0; }
-  .barra-acoes .rotulo, #botao-tema .rotulo { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-  .barra-acoes button.secundario { justify-content: flex-start; padding: 8px 12px; }
-  .barra-mais .painel-cores { position: static; min-width: 0; box-shadow: none; }
-  #botao-exportar { margin-left: auto; }
+/* Mês, extração e botões secundários ficam no menu "Mais" (⋯) em qualquer largura. */
+#botao-mais { display: inline-grid; }
+.barra-mais {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 12px;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px;
+  background: var(--e-superficie);
+  border: 1px solid var(--e-borda);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px var(--e-sombra);
 }
+.barra.mais-aberta .barra-mais { display: flex; animation: abrir-menu .16s ease-out; }
+.barra-mais input { width: 100%; }
+.barra-mais .barra-acoes { flex-direction: column; align-items: stretch; margin: 0; }
+.barra-acoes .rotulo, #botao-tema .rotulo { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+.barra-acoes button.secundario { justify-content: flex-start; padding: 8px 12px; }
+.barra-mais .painel-cores { position: static; min-width: 0; box-shadow: none; }
+#botao-exportar { margin-left: auto; }
 @keyframes abrir-menu { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 /* Celular: barra numa linha só. */
 @media screen and (max-width: 760px) {

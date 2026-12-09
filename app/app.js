@@ -1112,7 +1112,13 @@
     });
     document.addEventListener("click", (e) => {
       if (!e.target.closest("#painel-cores, #botao-cores")) $("#painel-cores").hidden = true;
-      if (!e.target.closest("#barra-mais, #botao-mais")) abrirMenu(false);
+      // Fecha ao clicar fora ou ao escolher um item (Cores mantém o menu aberto, pois abre o painel).
+      if (!e.target.closest("#barra-mais, #botao-mais") || e.target.closest(".barra-acoes button:not(#botao-cores)")) abrirMenu(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !$("#barra").classList.contains("mais-aberta")) return;
+      abrirMenu(false);
+      $("#botao-mais").focus();
     });
     $("#botao-exportar").addEventListener("click", () => { abrirMenu(false); exportar(); });
     $("#botao-pdf").addEventListener("click", imprimir);
@@ -1120,7 +1126,7 @@
     window.addEventListener("beforeprint", prepararImpressao);
     window.addEventListener("afterprint", desfazerImpressao);
 
-    // Menu "⋯" (telas menores)
+    // Menu "Mais" (⋯)
     $("#botao-mais").addEventListener("click", () => abrirMenu(!$("#barra").classList.contains("mais-aberta")));
 
     // Índice das folhas
